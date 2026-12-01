@@ -1,14 +1,14 @@
-# AnvilLib `dev/26.3` Branch Overview
+# AnvilLib `releases/26.3` Branch Overview
 
 <BranchContextCard branch="26.3" />
 
-This document corresponds to `AnvilLib`'s `dev/26.3` branch, targeting **Minecraft 26.3**, **NeoForge 26.3.x**, and **Java 25**. All code examples, class paths (e.g., `net.minecraft.resources.Identifier`, `GuiGraphicsExtractor`, etc. in 26.3), and Maven coordinates in this branch strictly align with the `dev/26.3` source code.
+This document corresponds to `AnvilLib`'s `releases/26.3` branch, targeting **Minecraft 26.3**, **NeoForge 26.3.x**, and **Java 25**. All code examples, class paths (e.g., `net.minecraft.resources.Identifier`, `GuiGraphicsExtractor`, etc. in 26.3), and Maven coordinates in this branch strictly align with the `releases/26.3` source code.
 
 ---
 
 ## Environment & Build Baseline
 
-| Setting | `dev/26.3` Requirement |
+| Setting | `releases/26.3` Requirement |
 | :--- | :--- |
 | **JDK Version** | Java 25 (`java_version=25`) |
 | **Minecraft Version Range** | `[26.3, 26.3)` (dev environment based on `26.3`) |
@@ -16,13 +16,13 @@ This document corresponds to `AnvilLib`'s `dev/26.3` branch, targeting **Minecra
 | **Loader Version Range** | `[4,)` |
 | **Maven GroupId** | `dev.anvilcraft.lib` |
 | **Aggregate ArtifactId** | `anvillib-neoforge-26.3` |
-| **Current Project Version (`mod_version`)** | `2.0.0` |
+| **Current Project Version (`mod_version`)** | `2.0.1` |
 
 ---
 
-## Module Matrix (`dev/26.3`)
+## Module Matrix (`releases/26.3`)
 
-`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `dev/26.3` (plus 1 internal test module `test` and 1 internal debug module `renderdoc-loader`):
+`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `releases/26.3` (plus 1 internal test module `test` and 1 internal debug module `renderdoc-loader`):
 
 | Module Name | ArtifactId (`dev.anvilcraft.lib`) | Root Package | Interface Injection | Core Responsibilities & Use Cases |
 | :--- | :--- | :--- | :---: | :--- |

@@ -43,9 +43,10 @@ public final class WheelKeyHandler {
 
 ### `WheelScreen`
 
-`WheelScreen` extends vanilla `Screen` (`isPauseScreen()` returns `false` by default) and manages nested submenu stack push/pop, scroll pagination (`mouseScrolled`), click/ESC cancellation (`mouseClicked`, `keyPressed`, `onClose`), and safe VRAM disposal (`removed()`):
+`WheelScreen` extends vanilla `Screen` (`isPauseScreen()` returns `false` by default), automatically adapts disc, icon, and text sizing to window dimensions, manages nested submenu stack push/pop, layered scroll pagination and mid-scroll reversal (scrolling down brings the right page to center; single-page menus without focus variant cycling allow scroll-wheel slot stepping), click/ESC cancellation (`mouseClicked`, `keyPressed`, `onClose`), localized colored operation hints (`WheelHints`, keys `screen.anvillib_wheel.hint.*`), and safe VRAM disposal (`removed()`):
 - Static factories: `WheelScreen.tap(WheelMenuModel)`, `WheelScreen.hold(WheelMenuModel)` (or `new WheelScreen(model, openMode)`).
-- When closed via `triggerFromHoldRelease()`, if the cursor is over a valid selectable sector, the bound callback fires automatically.
+- When closed via `triggerFromHoldRelease()`, if the cursor is over a valid selectable sector, the bound callback fires automatically; selection is preserved across page turns and focus release, and cleared when moving into an empty slot.
+- 3D focus direction selection APIs: `isChoosingDirection()`, `holdSelectionAt(double mouseX, double mouseY)`, `projectFocus(RenderLevelStageEvent)`, `captureWorld(RenderGuiEvent.Pre)`, `hideFocusCrosshair(RenderGuiLayerEvent.Pre)`. When `focusTarget` / `focusSelection` are configured, holding `Ctrl` fades out the disc, hides the crosshair, and projects a white focus dot onto the target block center, supporting cross-page direction selection and scroll-wheel variant cycling.
 
 ### `WheelWidget` Full Extension API
 
@@ -55,11 +56,14 @@ To embed the radial wheel directly inside an existing container screen (instead 
 - Key configuration methods:
   - `setSelectionEffect(WheelSelectionEffect)` / `setSelectionEffectColor(int argb)`
   - `setFrostedBackground(@Nullable WheelFrostedBackground)`
-  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)`
+  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)` / `setPageLayers(int pageCount, int initialPage, IntFunction<List<RawSection>> sectionsForPage)`
+  - `turnPage(int direction)` / `turnPage(int direction, double mouseX, double mouseY)` / `selectFocusEntry(int pageIndex, int slot)`
+  - `setPointerOffset(float x, float y)` / `setPointerSelectionEnabled(boolean enabled)` / `visibleRadius()`
   - `setCurrentIndex(int index)` / `clearSelection()`
   - `checkMousePos(double mouseX, double mouseY)` / `mouseScrolled(...)`
-  - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()`
+  - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()` / `renderFocusDot(GuiGraphics, float x, float y, float opacity)`
   - Inner helper types: `WheelWidget.SectionRenderer`, `WheelWidget.RawSection`, `WheelWidget.WheelSection`, and static ring draw method `WheelWidget.renderRing(...)`.
+- Layered side-page compositing: renders progressively scaled-down, faded adjacent pages symmetrically on both sides of the center disc via `WheelPageLayer` and the `page_mask` shader.
 
 ## Shader Registration & Frosted-Glass Background: `LibShaders` & `WheelFrostedBackground`
 
@@ -74,6 +78,7 @@ In 1.21.4, `LibShaders` registers built-in core shaders using `net.minecraft.cli
 | `LibShaders.getFrostedDiscShader()` | `core/frosted_disc` | `POSITION_TEX_COLOR` | Samples Gaussian-blurred framebuffer to draw masked circular frosted glass |
 | `LibShaders.getBlurShader()` | `core/blur` | `POSITION_TEX` | Bidirectional 2D Gaussian blur pass shader |
 | `LibShaders.getSegmentShader()` | `core/segment` | `POSITION_COLOR` | Crisp straight divider lines |
+| `LibShaders.getPageMaskShader()` | `core/page_mask` | `POSITION_TEX` | Offscreen transparent mask compositing for layered side pages |
 
 ### `WheelFrostedBackground` (Offscreen Dual-Pass Gaussian Blur)
 

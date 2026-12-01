@@ -16,7 +16,7 @@ In vanilla `PistonBaseBlock#isPushable`, whenever `state.hasBlockEntity()` is `t
 If you already depend on the aggregate artifact `anvillib-neoforge-1.21.1`, this module is included automatically. To depend on `moveable-entity-block` standalone:
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-1.21.1:$anvillibVersion")

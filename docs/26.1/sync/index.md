@@ -20,8 +20,8 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-sync-neoforge-26.1:2.0.0")
-    runtimeOnly("dev.anvilcraft.lib:anvillib-sync-processor-neoforge-26.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-sync-neoforge-26.1:2.0.1")
+    runtimeOnly("dev.anvilcraft.lib:anvillib-sync-processor-neoforge-26.1:2.0.1")
 }
 ```
 

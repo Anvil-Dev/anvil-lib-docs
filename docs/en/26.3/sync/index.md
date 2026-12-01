@@ -20,8 +20,8 @@ This module is split into 2 sub-documents by functionality:
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-sync-neoforge-26.3:2.0.0")
-    runtimeOnly("dev.anvilcraft.lib:anvillib-sync-processor-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-sync-neoforge-26.3:2.0.1")
+    runtimeOnly("dev.anvilcraft.lib:anvillib-sync-processor-neoforge-26.3:2.0.1")
 }
 ```
 

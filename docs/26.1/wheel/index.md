@@ -2,10 +2,10 @@
 
 <BranchContextCard branch="26.1" />
 
-`module.wheel`（构件名 `anvillib-wheel-neoforge-26.1`，包名 `dev.anvilcraft.lib.v2.wheel`）是一套面向客户端的**径向轮盘菜单（Radial Wheel Menu）API**，内置高斯模糊毛玻璃圆盘背景、2D SDF 分隔环与方向指示器、平滑插值的环扇/发光圆点选中特效、滚轮翻页以及子菜单嵌套支持。
+`module.wheel`（构件名 `anvillib-wheel-neoforge-26.1`，包名 `dev.anvilcraft.lib.v2.wheel`）是一套面向客户端的**径向轮盘菜单（Radial Wheel Menu）API**，内置高斯模糊毛玻璃圆盘背景、2D SDF 分隔环与方向指示器、平滑插值的环扇/发光圆点选中特效、分层多页对称展示与连续滚动翻页、按住 `Ctrl` 的三维世界方向聚焦选向以及子菜单嵌套支持。
 
 本模块按功能拆分为 2 篇子文档：
-- **本篇（轮盘构建器、条目与数据模型）**：详解 `AnvilLibWheel`、`WheelMenuBuilder`（含 `WheelSubmenuBuilder`）、`WheelMenuModel`、`WheelPageModel`、`WheelPagination`、`WheelEntry`、`WheelEntryAction`、`WheelEntryRenderer`、`WheelActionContext`、`WheelOpenMode` 与 `WheelSelectionEffect`。
+- **本篇（轮盘构建器、条目与数据模型）**：详解 `AnvilLibWheel`、`WheelMenuBuilder`（含 `WheelSubmenuBuilder`）、`WheelFocusSelection`、`WheelMenuModel`、`WheelPageModel`、`WheelPagination`、`WheelEntry`、`WheelEntryAction`、`WheelEntryRenderer`、`WheelActionContext`、`WheelOpenMode` 与 `WheelSelectionEffect`。
 - **[轮盘控制器、界面与毛玻璃渲染](./controller-and-screen)**：详解 `WheelScreenController`、`WheelScreen`、`WheelWidget`、`WheelFrostedBackground` 及底层渲染管线与状态。
 
 ---
@@ -16,7 +16,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-wheel-neoforge-26.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-wheel-neoforge-26.1:2.0.1")
 }
 ```
 
@@ -119,6 +119,8 @@ public final class ToolModeWheelMenus {
 | `public WheelMenuBuilder deadZone(int deadZone)` | `WheelMenuBuilder` | 设置轮盘中心死区半径（像素）。 |
 | `public WheelMenuBuilder selectionEffect(WheelSelectionEffect effect)` | `WheelMenuBuilder` | 设置选中视觉效果：`WheelSelectionEffect.ANNULAR_SECTOR`（环扇高亮）或 `WheelSelectionEffect.DOT`（SDF 发光圆点）。 |
 | `public WheelMenuBuilder selectionEffectColor(int argb)` | `WheelMenuBuilder` | 设置选中特效颜色（ARGB）。 |
+| `public WheelMenuBuilder focusTarget(BlockPos pos)` | `WheelMenuBuilder` | 将聚焦模式的白点固定在打开菜单时选定的目标方块中心。 |
+| `public WheelMenuBuilder focusSelection(WheelFocusSelection selection)` | `WheelMenuBuilder` | 允许在按住 `Ctrl` 进入聚焦模式后沿世界方向跨页选择根菜单选项，并用滚轮切换同向变体。 |
 | `public WheelMenuBuilder action(String id, Component label, WheelEntryAction action)`<br>`public WheelMenuBuilder action(String id, Component label, WheelEntryRenderer renderer, WheelEntryAction action)` | `WheelMenuBuilder` | 向根菜单添加一个动作条目（可选自定义图标/内容渲染器 `renderer`）。 |
 | `public WheelMenuBuilder submenu(String id, Component label, Consumer<WheelSubmenuBuilder> submenuBuilder)`<br>`public WheelMenuBuilder submenu(String id, Component label, WheelEntryRenderer renderer, Consumer<WheelSubmenuBuilder> submenuBuilder)` | `WheelMenuBuilder` | 向根菜单添加一个二级子菜单条目。`WheelSubmenuBuilder` 提供相同的两个 `action(...)` 重载。 |
 | `public WheelMenuModel build()` | `WheelMenuModel` | 构建不可变的 `WheelMenuModel`。 |
@@ -127,11 +129,11 @@ public final class ToolModeWheelMenus {
 
 | 类名 | 常量 / 方法签名 | 说明 |
 | :--- | :--- | :--- |
-| `WheelMenuModel` | • `DEFAULT_SLOTS_PER_PAGE = 8`、`DEFAULT_SELECTION_EFFECT_COLOR = 0xFFFABC02`<br>• `public static WheelMenuModel of(List<WheelEntry> rootEntries, ...)`（共 4 个静态工厂重载）<br>• `rootEntries()` / `slotsPerPage()` / `deadZone()` / `selectionEffect()` / `selectionEffectColor()`<br>• `int pageCount()` / `int pageCount(List<WheelEntry> entries)`<br>• `WheelPageModel page(int pageIndex)` / `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` | 不可变轮盘菜单模型。`page(...)` 提取指定页的条目并用 `placeholder` 补齐至 `slotsPerPage` 长度（若 `pageIndex` 越界抛出 `IllegalArgumentException`）。 |
+| `WheelMenuModel` | • `DEFAULT_SLOTS_PER_PAGE = 8`、`DEFAULT_SELECTION_EFFECT_COLOR = 0xFFFABC02`<br>• `public static WheelMenuModel of(List<WheelEntry> rootEntries, ...)`（共 4 个静态工厂重载）<br>• `rootEntries()` / `slotsPerPage()` / `deadZone()` / `selectionEffect()` / `selectionEffectColor()` / `focusTarget()` / `focusSelection()`<br>• `int pageCount()` / `int pageCount(List<WheelEntry> entries)`<br>• `WheelPageModel page(int pageIndex)` / `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` | 不可变轮盘菜单模型。`page(...)` 提取指定页的条目并用 `placeholder` 补齐至 `slotsPerPage` 长度（若 `pageIndex` 越界抛出 `IllegalArgumentException`）。`focusTarget()` 与 `focusSelection()` 返回可选的三维聚焦配置。 |
 | `WheelPageModel` | `public record WheelPageModel(int pageIndex, int slotsPerPage, List<WheelEntry> slots)`<br>• `public WheelEntry slot(int slotIndex)`<br>• `public boolean isSelectable(int slotIndex, WheelOpenMode mode)` | 单页轮盘数据模型，保证 `slots.size() == slotsPerPage`。 |
 | `WheelPagination` | `public static int pageCount(int entryCount, int slotsPerPage)` | 计算分页总页数（当 `entryCount <= 0` 时返回 `1`）。 |
 
-### 3. `WheelEntry`、`WheelEntryAction`、`WheelEntryRenderer` 与 `WheelActionContext`
+### 3. `WheelEntry`、`WheelEntryAction`、`WheelEntryRenderer`、`WheelActionContext` 与 `WheelFocusSelection`
 
 | 类 / 接口名 | 关键方法签名 | 说明 |
 | :--- | :--- | :--- |
@@ -139,3 +141,4 @@ public final class ToolModeWheelMenus {
 | `WheelEntryAction` | `void trigger(WheelActionContext context)` | 槽位触发动作回调。 |
 | `WheelEntryRenderer` | `void render(GuiGraphicsExtractor graphics, Matrix3x2fStack pose, int width, int height)` | 槽位自定义图标渲染回调（调用前 `pose` 已平移至该槽位在圆环上的中心坐标）。 |
 | `WheelActionContext` | `public record WheelActionContext(int pageIndex, int slotIndex, String itemId, WheelOpenMode openMode)` | 动作触发时的上下文信息。 |
+| `WheelFocusSelection` (`@FunctionalInterface`) | • `int select(Direction direction, int currentIndex)`<br>• `default int cycleVariant(int currentIndex, int step)`<br>• `default @Nullable Component variantLabel(int currentIndex)` | 聚焦选向接口。`select(...)` 将白点指向的世界 `Direction` 映射到根菜单全局条目索引（`currentIndex` 为 `-1` 表示尚未选择，无合法选项返回 `-1`）；`cycleVariant(...)` 在相同输出方向的合法变体间前进或后退一步（默认返回 `currentIndex`）；`variantLabel(...)` 返回当前方向可用滚轮调整的副属性名称，用于操作提示显示。 |

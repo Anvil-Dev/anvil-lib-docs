@@ -132,7 +132,7 @@ public final class BeamUniformsUbo extends BufferObject<BeamUniformsUbo> {
 
 | Class / Interface | Description |
 | :--- | :--- |
-| `StagingSupport` | Automatically selects **`GpuStagingSupport`** (persistent-mapped GPU buffer + `copyToBuffer` DMA) or **`CpuStagingSupport`** (Direct `ByteBuffer` + `writeToBuffer`) based on hardware capability (`ALRHICapabilities#persistentMappedBuffer` and non-GL-on-DX12). |
+| `StagingSupport` | Extends `AutoCloseable` with `ensureCapacity(GpuDevice, CommandEncoder, long)` and idempotent `close()`; automatically selects **`GpuStagingSupport`** (persistent-mapped GPU buffer + `copyToBuffer` DMA) or **`CpuStagingSupport`** (Direct `ByteBuffer` + `writeToBuffer`) based on hardware capability (`ALRHICapabilities#persistentMappedBuffer` and non-GL-on-DX12). |
 | `FullyBufferedBufferSource` & `VertexBufferHost` | Offline multi-RenderType vertex buffer collector: collects vertices per `RenderType` in background/preprocess stages, runs `sortQuads` on translucent layers, and batch-uploads to `GpuBuffer`s via `VertexBufferHost`. |
 | `TransformingVertexConsumerWrapper` | Wraps a `VertexConsumer`, automatically left-multiplying vertex positions and normals by a `PoseStack.Pose`. |
 | `EmptyBufferSource` / `EmptyOutlineBufferSource` / `EmptyVertexConsumer` | No-op vertex consumer and buffer source singletons for discarding unwanted render pass output. |

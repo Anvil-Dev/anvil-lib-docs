@@ -16,7 +16,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-space-select-neoforge-26.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-space-select-neoforge-26.1:2.0.1")
 }
 ```
 

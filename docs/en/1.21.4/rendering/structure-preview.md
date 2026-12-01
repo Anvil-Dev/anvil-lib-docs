@@ -71,6 +71,9 @@ StructureGuiProviders.register(
 | `render(GuiGraphics graphics)` | Draws the preview panel in `Screen#render`, using `StructureGuiSession.renderOnly(progress, ...)` with `RenderSystem.setShaderColor` for unified fade-in/out opacity |
 | `clear()` | Closes the preview and cleans up associated sandbox resources |
 
+> [!NOTE]
+> **FTB Library Sidebar Compatibility**: When FTB Library is installed, `FTBLibraryClientApiMixin` automatically skips rendering the FTB Library sidebar while `StructureGuiSession.isRendering()` is active, preventing sidebar buttons from obscuring the structure GUI preview while preserving sidebars on normal containers and FTB Library's existing screen blacklist.
+
 ## Ray Picking & Details Pagination: `StructurePreviewPicker` & `StructureDetailsPager`
 
 - `StructurePreviewPicker.pick(SandboxRenderLevel level, Vec3 start, Vec3 end, int minY, int maxY)`: raycasts within the restricted Y-layer range in the sandbox and returns the first hit `BlockPos` (supports Y-sliced picking);

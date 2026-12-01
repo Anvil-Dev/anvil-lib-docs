@@ -17,8 +17,8 @@ This module is split into 3 sub-documents by functionality:
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-font-neoforge-26.3:2.0.0")
-    interfaceInjectionData("dev.anvilcraft.lib:anvillib-font-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-font-neoforge-26.3:2.0.1")
+    interfaceInjectionData("dev.anvilcraft.lib:anvillib-font-neoforge-26.3:2.0.1")
 }
 ```
 

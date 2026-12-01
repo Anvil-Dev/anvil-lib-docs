@@ -380,3 +380,6 @@ public final class CustomGuiProviderInit {
 | `void render(GuiGraphics graphics)` | 在 `StructureGuiSession.renderOnly(alpha, ...)` 作用域内绘制浮窗及缩放过渡动画 |
 | `static Vector2f StructureGuiGeometry.edge(float x, float y, float width, float height, float anchorX, float anchorY)` | 计算矩形边缘距离锚点 `(anchorX, anchorY)` 最近的锚接边缘坐标 |
 | `static float StructureGuiGeometry.easeOut(float progress)` | 对应 `cubic-bezier(0.23, 1, 0.32, 1)` 的缓出动画插值函数 |
+
+> [!NOTE]
+> **FTB Library 侧栏兼容性**：当客户端安装了 FTB Library 时，`FTBLibraryClientApiMixin` 会在 `StructureGuiSession.isRendering()` 期间自动跳过 FTB 侧栏绘制，避免侧栏按钮遮挡结构界面预览，同时保留普通容器界面的侧栏与 FTB Library 原有的屏幕黑名单。

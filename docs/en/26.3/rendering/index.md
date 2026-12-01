@@ -2,7 +2,7 @@
 
 <BranchContextCard branch="26.3" />
 
-`module.rendering` (artifact `anvillib-rendering-neoforge-26.3`, package `dev.anvilcraft.lib.v2.rendering`) provides a high-performance graphics extension library on `dev/26.3` built atop Minecraft 26.3's new Blaze3D `GpuDevice` / `CommandEncoder` pipeline. It injects **Compute Shader pipelines**, **Bindless Textures (ARB)**, and **GPU Occlusion Queries** into Blaze3D, powering **Cached Block Entity Rendering (CachedBER)**, **Hi-Z Occlusion Culling (with AMD FidelityFX SPD single-pass downsampling)**, **Bloom / Blur / Glitch post-processing**, **Structure Projection**, **2D SDF Vector Graphics**, and **GUI PiP block/structure rendering**.
+`module.rendering` (artifact `anvillib-rendering-neoforge-26.3`, package `dev.anvilcraft.lib.v2.rendering`) provides a high-performance graphics extension library on `releases/26.3` built atop Minecraft 26.3's new Blaze3D `GpuDevice` / `CommandEncoder` pipeline. It injects **Compute Shader pipelines**, **Bindless Textures (ARB)**, and **GPU Occlusion Queries** into Blaze3D, powering **Cached Block Entity Rendering (CachedBER)**, **Hi-Z Occlusion Culling (with AMD FidelityFX SPD single-pass downsampling)**, **Bloom / Blur / Glitch post-processing**, **Structure Projection**, **2D SDF Vector Graphics**, and **GUI PiP block/structure rendering**.
 
 Due to its large scope, this module is split into 10 independent sub-documents by functional subdomain:
 - **This page (Core Entry Points & Global Config)**: Covers `AnvilLibRendering`, `ALROptions`, `ALRPipelines`, `ALRComputePipelines`, `ALRPostEffects`, `ALROptimizations`, `ALRDebugEntries`, `ALRSharedMath`, `MainTargetResizeEvent`, and `RegisterComputePipelinesEvent`.
@@ -24,7 +24,7 @@ Due to its large scope, this module is split into 10 independent sub-documents b
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-26.3:2.0.1")
 }
 ```
 

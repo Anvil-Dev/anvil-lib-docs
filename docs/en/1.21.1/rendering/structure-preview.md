@@ -380,3 +380,6 @@ Extends `net.minecraft.world.level.Level` and includes public `record Bounds(Blo
 | `void render(GuiGraphics graphics)` | Renders the popup and scale transition inside `StructureGuiSession.renderOnly(alpha, ...)` |
 | `static Vector2f StructureGuiGeometry.edge(float x, float y, float width, float height, float anchorX, float anchorY)` | Computes the point on the rectangle's edge closest to `(anchorX, anchorY)` |
 | `static float StructureGuiGeometry.easeOut(float progress)` | Ease-out interpolation curve corresponding to `cubic-bezier(0.23, 1, 0.32, 1)` |
+
+> [!NOTE]
+> **FTB Library Sidebar Compatibility**: When FTB Library is installed, `FTBLibraryClientApiMixin` automatically skips rendering the FTB Library sidebar while `StructureGuiSession.isRendering()` is active, preventing sidebar buttons from obscuring the structure GUI preview while preserving sidebars on normal containers and FTB Library's existing screen blacklist.

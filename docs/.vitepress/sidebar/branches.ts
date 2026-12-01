@@ -21,7 +21,7 @@ export interface BranchMeta {
 export const BRANCHES: readonly BranchMeta[] = [
   {
     id: '26.3',
-    gitBranch: 'dev/26.3',
+    gitBranch: 'releases/26.3',
     minecraft: '26.3',
     neoforge: '26.3.x',
     javaVersion: 25,
@@ -29,7 +29,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '26.2',
-    gitBranch: 'dev/26.2',
+    gitBranch: 'releases/26.2',
     minecraft: '26.2',
     neoforge: '26.2.x',
     javaVersion: 25,
@@ -37,7 +37,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '26.1',
-    gitBranch: 'dev/26.1',
+    gitBranch: 'releases/26.1',
     minecraft: '26.1.2',
     neoforge: '26.1.2.x',
     javaVersion: 25,
@@ -45,7 +45,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '1.21.11',
-    gitBranch: 'dev/1.21.11',
+    gitBranch: 'releases/1.21.11',
     minecraft: '1.21.11',
     neoforge: '21.11.x',
     javaVersion: 21,
@@ -53,7 +53,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '1.21.8',
-    gitBranch: 'dev/1.21.8',
+    gitBranch: 'releases/1.21.8',
     minecraft: '1.21.8',
     neoforge: '21.8.x',
     javaVersion: 21,
@@ -61,7 +61,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '1.21.4',
-    gitBranch: 'dev/1.21.4',
+    gitBranch: 'releases/1.21.4',
     minecraft: '1.21.4',
     neoforge: '21.4.x',
     javaVersion: 21,
@@ -69,7 +69,7 @@ export const BRANCHES: readonly BranchMeta[] = [
   },
   {
     id: '1.21.1',
-    gitBranch: 'dev/1.21.1',
+    gitBranch: 'releases/1.21.1',
     minecraft: '1.21.1',
     neoforge: '21.1.x',
     javaVersion: 21,

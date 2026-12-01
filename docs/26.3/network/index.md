@@ -16,7 +16,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-network-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-network-neoforge-26.3:2.0.1")
 }
 ```
 

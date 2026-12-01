@@ -94,7 +94,7 @@
 
 ## 创造栏 4x4 变体折叠选择器
 
-对于拥有 2 至 16 个高度近似的变体（例如原版 16 色方块、模块化的各种颜色涂装工具），可以将其折叠为创造栏里的**单个代表物品格**。玩家鼠标悬停于该代表格或进行选取操作时，将在该格位正上方弹出最多 `4x4`（16 个槽位）的 `CreativeVariantPickerOverlay` 选择窗。
+对于拥有 2 个及以上高度近似变体的系列（例如原版 16 色方块、模块化多状态工具，不设 16 项上限），可以将其折叠为创造栏里的**单个代表物品格**。玩家鼠标悬停于该代表格或进行选取操作时，将在该格位上方弹出 `4x4` 的 `CreativeVariantPickerOverlay` 选择窗：16 项以内沿用原背景（`16_color_overlay.png`），超过 16 项时自动切换为带右侧轨道的新背景（`groups.png`）与默认/悬浮两态滑条（`overlay_slider.png`），按从左到右、从上到下的顺序显示并支持滚轮翻行、点击轨道与拖动滑条；浮窗在创造栏页码绘制之后渲染以覆盖相交页码，同时屏蔽底层槽位提示。
 
 接入该能力有两种途径：
 
@@ -102,7 +102,7 @@
 
 让自定义 `Item` 实现 `CreativeVariantPickerItem`（优先级高于注册表声明）：
 
-- `List<ItemStack> createCreativePickerVariants(ItemStack source)`：按从左到右、从上到下返回最多 16 个可选变体栈。
+- `List<ItemStack> createCreativePickerVariants(ItemStack source)`：按从左到右、从上到下返回至少 `2` 个可选变体栈（不设 16 项上限，超过 16 项时按行滚动）。
 - `default boolean isCreativePickerEnabled(ItemStack source)`：可根据客户端配置实时决定是否折叠显示叠加层（默认返回 `true`）。
 
 ### 方式二：向 `CreativeVariantPickerRegistry` 显式注册独立物品组
@@ -113,10 +113,11 @@
 | :--- | :--- |
 | `colorOrder()` | 返回内置 16 种 `DyeColor` 标准排列顺序（按常见原版/装饰色阶排序） |
 | `setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)` | 控制是否自动扫描并折叠原版 Minecraft 命名空间下具有完整 16 色前缀家族（`<color>_*`）的物品（默认关闭 `() -> false`，通常绑定客户端配置文件） |
-| `register(ItemLike... variants)` / `register(BooleanSupplier enabled, ItemLike... variants)` | 注册 2 到 16 个独立物品组成的变体组（首项作为代表项显示在创造栏），可附带配置开关谓词 |
-| `registerStacks(...)` | 提供 `ItemStack...` / `Collection<ItemStack>` + 可选 `BooleanSupplier enabled` 多种重载，适合以不同组件区分的堆叠；条目数量不在 `[2, 16]` 时抛出 `IllegalArgumentException` |
+| `register(ItemLike... variants)` / `register(BooleanSupplier enabled, ItemLike... variants)` | 注册 `>= 2` 个独立物品组成的变体组（首项作为代表项显示在创造栏），可附带配置开关谓词 |
+| `registerStacks(...)` | 提供 `ItemStack...` / `Collection<ItemStack>` + 可选 `BooleanSupplier enabled` 多种重载，适合以不同组件区分的堆叠；有效非空条目不足 `2` 项时抛出 `IllegalArgumentException`（无 16 项上限） |
 | `createVariants(ItemStack source)` / `isCreativePickerEnabled(ItemStack source)` | 内部及 UI 校验辅助方法 |
-| `fold(Collection<ItemStack> items)` | 由创造栏内容整合阶段调用，将完整出现在标签页内的启用组折叠为其第一项 |
+| `fold(Collection<ItemStack> items)` | 由创造栏内容整合阶段调用，对候选变体组去重并将完整出现在标签页内的启用组折叠为其第一项 |
+| `CreativeVariantPickerOverlay` | 客户端叠加层组件，提供 `scroll(double amount)`、`beginSliderDrag(int, int, double, double)`、`dragSlider(int, double)` 与 `endSliderDrag()` 交互控制接口 |
 
 ## 完整实用示例：分区创造栏与自定义变体产品组
 

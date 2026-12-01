@@ -77,7 +77,7 @@ repositories {
 如果在代码中需要直接调用 `font`、`moveable-entity-block` 或 `recipe` 模块注入到原版类（如 `GuiGraphicsExtractor`、`PistonMovingBlockEntity`、`RecipeManager` / `RecipeMap`）上的扩展接口方法，还需要在 `dependencies` 中声明对应的 `interfaceInjectionData`：
 
 ```kotlin
-val anvillibVersion = "2.0.0" // 请替换为实际使用的发行版本号
+val anvillibVersion = "2.0.1" // 请替换为实际使用的发行版本号
 
 dependencies {
     // 引入包含全部子模块的聚合包
@@ -96,7 +96,7 @@ dependencies {
 如果你只需要 `AnvilLib` 的部分功能（例如仅使用 `config`、`registrum` 或 `codec`），可以单独引入对应的子模块：
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-26.2:$anvillibVersion")

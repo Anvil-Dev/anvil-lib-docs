@@ -14,7 +14,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-integration-neoforge-26.2:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-integration-neoforge-26.2:2.0.1")
 }
 ```
 

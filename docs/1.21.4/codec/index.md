@@ -20,7 +20,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-1.21.4:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-1.21.4:2.0.1")
 }
 ```
 

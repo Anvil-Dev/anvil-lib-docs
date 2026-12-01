@@ -18,7 +18,7 @@ This module is split into 2 sub-documents by functionality:
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-ui-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-ui-neoforge-26.3:2.0.1")
 }
 ```
 

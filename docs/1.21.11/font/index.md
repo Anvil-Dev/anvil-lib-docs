@@ -21,7 +21,7 @@
 若需要在编译期直接对原版 `GuiGraphics` 实例调用 `guiGraphics.anvillib$text(...)` 等注入方法，除了引入模块依赖外，**必须在 `build.gradle.kts` 中声明 `interfaceInjectionData`**：
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-font-neoforge-1.21.11:$anvillibVersion")

@@ -161,18 +161,15 @@ public class ModItems {
 
 ## 创造模式分组变体选择器 (`CreativeVariantPicker`)
 
-对于颜色变体或同种功能的多外观方块/物品（如 16 色方块、多种尺寸齿轮），你可以将代表物品放入创造模式标签页作为“入口代表”，并把具体变体列表登记进 `CreativeVariantPickerRegistry`。玩家在创造模式物品栏界面悬停并触发快捷键（滚轮或点击切换 UI，参见 `CreativeVariantPickerOverlay`）时即可就地展开变体弹出层并替换手中的或拿取目标变体。
+对于颜色变体或同种功能的多外观方块/物品（支持任意 `>= 2` 项，不设 16 项上限），你可以将完整变体组注册至 `CreativeVariantPickerRegistry`（或让自定义物品类实现 `CreativeVariantPickerItem`）。在创造模式物品栏中，整组物品会被折叠为第 1 项入口代表；玩家悬停该格位时上方弹出 `4×4` `CreativeVariantPickerOverlay` 网格，16 项以内使用紧凑背景（`16_color_overlay.png`），超过 16 项时自动切换为带轨道的新背景（`groups.png`）与默认/悬浮两态滑条（`overlay_slider.png`），支持滚轮翻行、点击轨道跳转与拖动滑条，并在创造栏页码绘制之后渲染以覆盖相交页码、屏蔽底层槽位提示。
 
 ```java
 // 1. 让你的自定义物品实现标记接口 CreativeVariantPickerItem，
-//    或使用辅助方法向全局注册表登记变体组：
+//    或使用辅助方法向全局注册表登记变体组（至少 2 项，无 16 项上限）：
 CreativeVariantPickerRegistry.register(
     MyItems.COLORED_LAMP_WHITE.asItem(),
-    List.of(
-        MyItems.COLORED_LAMP_WHITE.asStack(),
-        MyItems.COLORED_LAMP_RED.asStack(),
-        MyItems.COLORED_LAMP_BLUE.asStack()
-    )
+    MyItems.COLORED_LAMP_RED.asItem(),
+    MyItems.COLORED_LAMP_BLUE.asItem()
 );
 ```
 
@@ -180,6 +177,6 @@ CreativeVariantPickerRegistry.register(
 
 | API | 说明 |
 | --- | --- |
-| `CreativeVariantPickerItem` | 让物品类实现此接口即可直接返回其包含变体列表（`getCreativeVariants(ItemStack, ...)` 等） |
-| `CreativeVariantPickerRegistry#register(...)` | 在无需修改物品类源码时为任意 `Item` / `ItemLike` 绑定关联变体堆栈集合 |
-| `CreativeVariantPickerOverlay` | 内置客户端 Overlay 渲染与鼠标滚轮交互控制器，当玩家光标命中带变体的槽位时自动弹出变体菜单并负责发包同步 |
+| `CreativeVariantPickerItem` | 让物品类实现此接口即可直接返回 `>= 2` 项变体列表（`createCreativePickerVariants(ItemStack)`，按 `4×4` 从左到右、从上到下排列，超过 16 项时按行滚动） |
+| `CreativeVariantPickerRegistry#register(...)` / `registerStacks(...)` | 在无需修改物品类源码时为任意 `ItemLike` 或 `ItemStack` 绑定至少 `2` 项变体集合（不设 16 项上限） |
+| `CreativeVariantPickerOverlay` | 内置客户端 Overlay 渲染与交互控制器，提供 `scroll(double)`、`beginSliderDrag(int, int, double, double)`、`dragSlider(int, double)`、`endSliderDrag()`，当玩家光标命中带变体的槽位时自动弹出变体菜单并负责发包同步 |

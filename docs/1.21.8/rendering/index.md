@@ -29,7 +29,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-1.21.8:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-1.21.8:2.0.1")
 }
 ```
 

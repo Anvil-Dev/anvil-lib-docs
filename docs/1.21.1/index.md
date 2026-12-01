@@ -1,14 +1,14 @@
-# AnvilLib `dev/1.21.1` 分支概览
+# AnvilLib `releases/1.21.1` 分支概览
 
 <BranchContextCard branch="1.21.1" />
 
-本篇文档对应 `AnvilLib` 的 `dev/1.21.1` 分支，面向 **Minecraft 1.21.1**、**NeoForge 21.1.x** 与 **Java 21** 开发环境。本分支下的所有代码示例、类路径（例如 `net.minecraft.resources.ResourceLocation`、`GuiGraphics`、`BakedModel`、`ItemStack` 等 1.21.1 命名）与 Maven 坐标均严格对齐 `dev/1.21.1` 源码。
+本篇文档对应 `AnvilLib` 的 `releases/1.21.1` 分支，面向 **Minecraft 1.21.1**、**NeoForge 21.1.x** 与 **Java 21** 开发环境。本分支下的所有代码示例、类路径（例如 `net.minecraft.resources.ResourceLocation`、`GuiGraphics`、`BakedModel`、`ItemStack` 等 1.21.1 命名）与 Maven 坐标均严格对齐 `releases/1.21.1` 源码。
 
 ---
 
 ## 环境与构建基线
 
-| 配置项 | `dev/1.21.1` 要求 |
+| 配置项 | `releases/1.21.1` 要求 |
 | :--- | :--- |
 | **JDK 版本** | Java 21 (`java_version=21`) |
 | **Minecraft 版本范围** | `[1.21.1, 1.21.2)`（开发环境基于 `1.21.1`，Parchment `2024.11.17`） |
@@ -16,13 +16,13 @@
 | **Loader 版本范围** | `[4,)` |
 | **Maven GroupId** | `dev.anvilcraft.lib` |
 | **聚合模块 ArtifactId** | `anvillib-neoforge-1.21.1` |
-| **当前工程版本 (`mod_version`)** | `2.0.0` |
+| **当前工程版本 (`mod_version`)** | `2.0.1` |
 
 ---
 
-## 模块矩阵（`dev/1.21.1`）
+## 模块矩阵（`releases/1.21.1`）
 
-`AnvilLib` 在 `dev/1.21.1` 分支下共提供 **1 个聚合发行模块 (`main`)** 与 **20 个独立功能子模块**（另含 1 个内部测试模块 `test`）：
+`AnvilLib` 在 `releases/1.21.1` 分支下共提供 **1 个聚合发行模块 (`main`)** 与 **20 个独立功能子模块**（另含 1 个内部测试模块 `test`）：
 
 | 模块名称 | ArtifactId (`dev.anvilcraft.lib`) | 根包名 | 接口注入数据 | 核心职责与适用场景 |
 | :--- | :--- | :--- | :---: | :--- |

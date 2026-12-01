@@ -1,6 +1,6 @@
 # 轮盘模型构建、分页、子菜单与触发回调
 
-`module.wheel` 是一套专为径向快捷轮盘菜单设计的客户端组件库，支持多级子菜单嵌套、自动分页、鼠标死区屏蔽、多种高亮效（点状光标或扇环片着色）以及可复用自定义渲染槽位。
+`module.wheel` 是一套专为径向快捷轮盘菜单设计的客户端组件库，支持多级子菜单嵌套、分层多页对称轮播与连续滚动翻页、鼠标死区屏蔽、多种高亮效（点状光标或扇环片着色）、按住 `Ctrl` 的三维世界方向聚焦选向以及可复用自定义渲染槽位。
 
 ## 模块信息
 
@@ -12,7 +12,8 @@
 | 类型 | 职责 |
 | --- | --- |
 | `WheelMenuBuilder` / `WheelSubmenuBuilder` | 流式 DSL，声明所有根动作槽位 (`action`)、嵌套子菜单 (`submenu`)、分页容量与高亮样式 |
-| `WheelMenuModel` | 编译后的不可变菜单模型，提供总页数计算与按页切片功能 (`WheelPageModel`) |
+| `WheelMenuModel` | 编译后的不可变菜单模型，提供总页数计算、按页切片 (`WheelPageModel`) 以及可选的聚焦目标与方向选向配置 |
+| `WheelFocusSelection` | `@FunctionalInterface`，在三维聚焦模式下将世界方向 `Direction` 映射到根菜单全局索引并支持同向变体滚轮切换 |
 | `WheelEntry` | 轮盘上的单个条目（叶子动作条目或展开子菜单的入口节点） |
 | `WheelEntryAction` | 选中确认并释放触发时的业务逻辑回调接口，接收 `WheelActionContext` |
 | `WheelEntryRenderer` | 扇区内容自定义渲染器，签名为 `render(GuiGraphics graphics, Matrix3x2fStack pose, int width, int height)` |
@@ -33,17 +34,23 @@
 | `deadZone(int deadZone)` | `WheelMenuBuilder` | 设定轮盘中心无响应鼠标死区半径（单位像素） |
 | `selectionEffect(WheelSelectionEffect effect)` | `WheelMenuBuilder` | 选择命中扇区视觉反馈形式 |
 | `selectionEffectColor(int argb)` | `WheelMenuBuilder` | 设置高亮图形颜色（ARGB） |
+| `focusTarget(BlockPos pos)` | `WheelMenuBuilder` | 将聚焦模式的白点固定在打开菜单时选定的目标方块中心 |
+| `focusSelection(WheelFocusSelection selection)` | `WheelMenuBuilder` | 允许在按住 `Ctrl` 进入聚焦模式后沿世界方向跨页选择根菜单选项，并用滚轮切换同向变体 |
 | `action(String id, Component label, WheelEntryAction action)` | `WheelMenuBuilder` | 追加普通文本动作条目 |
 | `action(String id, Component label, WheelEntryRenderer renderer, WheelEntryAction action)` | `WheelMenuBuilder` | 追加带自定义图标渲染器的动作条目 |
 | `submenu(String id, Component label, Consumer<WheelSubmenuBuilder> submenu)` | `WheelMenuBuilder` | 追加嵌套子菜单分组 |
 | `submenu(String id, Component label, WheelEntryRenderer renderer, Consumer<WheelSubmenuBuilder> submenu)` | `WheelMenuBuilder` | 追加带自定义图标的子菜单分组 |
 | `build()` | `WheelMenuModel` | 构造不可变轮盘模型 |
 
-### `WheelEntry` 与 `WheelMenuModel`
+### `WheelEntry`、`WheelMenuModel` 与 `WheelFocusSelection`
 
 - **构造工厂**：`WheelEntry.action(id, label[, renderer], action)`、`WheelEntry.submenu(id, label[, renderer], List<WheelEntry>)`、`WheelEntry.mutableCopy(entries)`。
 - **元数据读取**：`id()`、`label()`、`renderer()`、`action()`、`submenu()`、`hasSubmenu()`、`isSelectable(WheelOpenMode)`。
-- **`WheelMenuModel`**：`WheelMenuModel.of(rootEntries[, slotsPerPage, deadZone[, effect, color]])`、`pageCount()`、`pageCount(entries)`、`page(pageIndex)`、`page(entries, pageIndex)`；返回的 `WheelPageModel` 提供 `slot(int slotIndex)` 与 `isSelectable(int slotIndex, WheelOpenMode mode)`。
+- **`WheelMenuModel`**：`WheelMenuModel.of(rootEntries[, slotsPerPage, deadZone[, effect, color]])`、`focusTarget()`、`focusSelection()`、`pageCount()`、`pageCount(entries)`、`page(pageIndex)`、`page(entries, pageIndex)`；返回的 `WheelPageModel` 提供 `slot(int slotIndex)` 与 `isSelectable(int slotIndex, WheelOpenMode mode)`。
+- **`WheelFocusSelection`**（`@FunctionalInterface`）：
+  - `int select(Direction direction, int currentIndex)`：将白点指向的世界方向映射到根菜单全局条目索引（`currentIndex` 为 `-1` 表示尚未选择，无合法选项返回 `-1`）；
+  - `default int cycleVariant(int currentIndex, int step)`：在相同输出方向的合法变体间前进或后退一步（默认返回 `currentIndex`）；
+  - `default @Nullable Component variantLabel(int currentIndex)`：返回当前输出方向可用滚轮调整的副属性名称，用于操作提示显示（默认返回 `null`）。
 
 ### 完整模型构建示例
 

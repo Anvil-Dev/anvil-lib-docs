@@ -43,9 +43,10 @@ public final class WheelKeyHandler {
 
 ### `WheelScreen`
 
-`WheelScreen` 继承原版 `Screen`（默认 `isPauseScreen()` 返回 `false`），负责管理多层级子菜单压栈退栈、滚轮翻页（`mouseScrolled`）、点击/Esc 取消（`mouseClicked`、`keyPressed`、`onClose`）以及安全释放显存（`removed()`）：
+`WheelScreen` 继承原版 `Screen`（默认 `isPauseScreen()` 返回 `false`），按窗口尺寸自适应盘面、文字和自定义图标大小，负责管理多层级子菜单压栈退栈、分层多页滚动翻页与中途反向（向下滚动时右页移入中心；单页且无聚焦变体调整时可用滚轮按槽位步进选择）、点击/Esc 取消（`mouseClicked`、`keyPressed`、`onClose`）、按可用操作显示中英文彩色提示（`WheelHints`，对应 `screen.anvillib_wheel.hint.*`），以及安全释放显存（`removed()`）：
 - 静态构造工厂：`WheelScreen.tap(WheelMenuModel)`、`WheelScreen.hold(WheelMenuModel)`（也可直接 `new WheelScreen(model, openMode)`）。
-- 当通过 `triggerFromHoldRelease()` 收起轮盘时，若指针位于有效可选项扇区，会自动触发绑定回调。
+- 当通过 `triggerFromHoldRelease()` 收起轮盘时，若指针位于有效可选项扇区，会自动触发绑定回调；翻页及松开聚焦后保留选中项，指针移入空槽位时清除选中。
+- 三维聚焦选向接口：`isChoosingDirection()`、`holdSelectionAt(double mouseX, double mouseY)`、`projectFocus(RenderLevelStageEvent)`、`captureWorld(RenderGuiEvent.Pre)`、`hideFocusCrosshair(RenderGuiLayerEvent.Pre)`。当配置了 `focusTarget` / `focusSelection` 时，按住 `Ctrl` 会淡出盘面、隐藏准星并将白点投影到目标方块中心，支持指针跨页选向与滚轮切换同向变体。
 
 ### `WheelWidget` 全量扩展接口
 
@@ -55,11 +56,14 @@ public final class WheelKeyHandler {
 - 关键配置方法：
   - `setSelectionEffect(WheelSelectionEffect)` / `setSelectionEffectColor(int argb)`
   - `setFrostedBackground(@Nullable WheelFrostedBackground)`
-  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)`
+  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)` / `setPageLayers(int pageCount, int initialPage, IntFunction<List<RawSection>> sectionsForPage)`
+  - `turnPage(int direction)` / `turnPage(int direction, double mouseX, double mouseY)` / `selectFocusEntry(int pageIndex, int slot)`
+  - `setPointerOffset(float x, float y)` / `setPointerSelectionEnabled(boolean enabled)` / `visibleRadius()`
   - `setCurrentIndex(int index)` / `clearSelection()`
   - `checkMousePos(double mouseX, double mouseY)` / `mouseScrolled(...)`
-  - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()`
+  - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()` / `renderFocusDot(GuiGraphics, float x, float y, float opacity)`
   - 内嵌辅助类型：`WheelWidget.SectionRenderer`、`WheelWidget.RawSection`、`WheelWidget.WheelSection` 与静态环形绘制方法 `WheelWidget.renderRing(...)`。
+- 分层侧页合成：在中心轮盘两侧对称绘制逐层缩小、渐隐的相邻页，并通过 `WheelPageLayer` 按绘制前后的整幅缓冲配合 `page_mask` 着色器合成透明侧页。
 
 ## 着色器注册与毛玻璃背景：`LibShaders` & `WheelFrostedBackground`
 
@@ -74,6 +78,7 @@ public final class WheelKeyHandler {
 | `LibShaders.getFrostedDiscShader()` | `core/frosted_disc` | `POSITION_TEX_COLOR` | 采样高斯模糊帧缓冲绘制带遮罩圆形毛玻璃 |
 | `LibShaders.getBlurShader()` | `core/blur` | `POSITION_TEX` | 双向二维高斯模糊通道着色器 |
 | `LibShaders.getSegmentShader()` | `core/segment` | `POSITION_COLOR` | 锐利直线分割边线 |
+| `LibShaders.getPageMaskShader()` | `core/page_mask` | `POSITION_TEX` | 轮盘分层侧页离屏透明遮罩合成 |
 
 ### `WheelFrostedBackground`（离屏双重高斯模糊）
 

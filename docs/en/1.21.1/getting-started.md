@@ -77,7 +77,7 @@ repositories {
 If your code directly calls interface-injected extension methods from `font`, `moveable-entity-block`, or `recipe` on vanilla classes (`GuiGraphics`, `PistonMovingBlockEntity`, `RecipeManager`), you must also declare `interfaceInjectionData` in `dependencies`:
 
 ```kotlin
-val anvillibVersion = "2.0.0" // Replace with the actual release version
+val anvillibVersion = "2.0.1" // Replace with the actual release version
 
 dependencies {
     // Include the aggregate bundle containing all submodules
@@ -96,7 +96,7 @@ dependencies {
 If you only need specific `AnvilLib` features (such as `config`, `registrum`, or `codec`), you can depend on those submodules individually:
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-1.21.1:$anvillibVersion")

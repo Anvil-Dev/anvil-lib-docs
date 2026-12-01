@@ -177,19 +177,22 @@ public class ModItems {
 
 ## 创造模式分组变体选择器 (`CreativeVariantPicker`)
 
-对于颜色变体或同种功能的多外观方块/物品（如 16 色方块、多种材质变体），你可以将完整变体组注册至 `CreativeVariantPickerRegistry`（或让自定义物品类实现 `CreativeVariantPickerItem`）。`CreativeVariantPickerRegistry` 会在初始化阶段先将 `PendingGroup` 放入队列，等到首次展开创造栏（世界注册表与默认组件绑定完成）时统一完成标准化解析并将同组 **2~16** 项折叠为第 1 项入口代表。
+对于颜色变体或同种功能的多外观方块/物品（如 16 色方块、多种材质变体，支持任意 `>= 2` 项，不设 16 项上限），你可以将完整变体组注册至 `CreativeVariantPickerRegistry`（或让自定义物品类实现 `CreativeVariantPickerItem`）。`CreativeVariantPickerRegistry` 会在初始化阶段先将 `PendingGroup` 放入队列，等到首次展开创造栏（世界注册表与默认组件绑定完成）时统一对候选变体组去重并将同组物品折叠为第 1 项入口代表。
+
+- **4×4 网格与超 16 项滚动**：变体按从左到右、从上到下在 `4×4` 网格中排列；16 项以内使用原背景（`16_color_overlay.png`），超过 16 项时切换为带轨道的新背景（`groups.png`）与默认/悬浮两态滑条（`overlay_slider.png`），支持浮窗内滚轮翻行、点击轨道与拖动滑条。
+- **绘制顺序与提示屏蔽**：浮窗在创造栏绘制完页码后渲染以覆盖相交页码，悬停时保留变体物品提示并屏蔽底层槽位提示。
 
 ### `CreativeVariantPickerRegistry` 与 `CreativeVariantPickerItem` API
 
 | API 签名 | 说明 |
 | --- | --- |
-| `CreativeVariantPickerItem#createCreativePickerVariants(ItemStack source)` | 让自定义物品实现接口直接返回 2~16 项变体 `List<ItemStack>`（优先级高于静态注册组） |
+| `CreativeVariantPickerItem#createCreativePickerVariants(ItemStack source)` | 让自定义物品实现接口直接返回 `>= 2` 项变体 `List<ItemStack>`（超过 16 项时按行滚动；优先级高于静态注册组） |
 | `CreativeVariantPickerItem#isCreativePickerEnabled(ItemStack source)` | 根据客户端配置等条件决定当前是否折叠并启用选择器，默认返回 `true` |
-| `CreativeVariantPickerRegistry.register(ItemLike... variants)` | 注册 2~16 个独立物品组成的变体组 |
+| `CreativeVariantPickerRegistry.register(ItemLike... variants)` | 注册 `>= 2` 个独立物品组成的变体组 |
 | `CreativeVariantPickerRegistry.register(BooleanSupplier enabled, ItemLike... variants)` | 注册可由配置开关动态控制启用状态的独立物品变体组 |
-| `CreativeVariantPickerRegistry.registerStacks(ItemStack... variants)` / `(Collection<ItemStack>)` | 注册包含特定组件差异的 `ItemStack` 变体组（同样受 2~16 项数量限制） |
+| `CreativeVariantPickerRegistry.registerStacks(ItemStack... variants)` / `(Collection<ItemStack>)` | 注册包含特定组件差异的 `ItemStack` 变体组（要求 `>= 2` 项有效非空栈，不设 16 项上限） |
 | `CreativeVariantPickerRegistry.registerStacks(BooleanSupplier enabled, ItemStack... / Collection<ItemStack>)` | 带开关控制的 `ItemStack` 变体组注册 |
 | `CreativeVariantPickerRegistry.setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)` | 设置原版独立 16 色物品家族是否自动折叠进选择器（默认 `false`） |
 | `CreativeVariantPickerRegistry.colorOrder()` | 返回叠加层排序所用的标准 16 色 `DyeColor` 序列 |
 | `CreativeVariantPickerRegistry.createVariants(ItemStack)` / `isCreativePickerEnabled(ItemStack)` / `fold(Collection<ItemStack>)` | 查询物品变体、判断启用状态及对标签页内容执行折叠 |
-| `CreativeVariantPickerOverlay` | 内置客户端 Overlay 渲染与交互控制器，悬停在带变体的槽位上时显示网格弹出层并处理选取切换 |
+| `CreativeVariantPickerOverlay` | 内置客户端 Overlay 渲染与交互控制器，提供 `scroll(double)`、`beginSliderDrag(int, int, double, double)`、`dragSlider(int, double)`、`endSliderDrag()`，悬停在带变体的槽位上时显示网格弹出层并处理选取切换 |

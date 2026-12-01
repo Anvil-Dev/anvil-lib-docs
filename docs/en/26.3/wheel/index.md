@@ -2,10 +2,10 @@
 
 <BranchContextCard branch="26.3" />
 
-`module.wheel` (artifact `anvillib-wheel-neoforge-26.3`, package `dev.anvilcraft.lib.v2.wheel`) is a client-side **Radial Wheel Menu API** featuring a Gaussian-blurred frosted-glass disc background, 2D SDF separator rings and direction chevrons, smoothly interpolated annular-sector / glow-dot selection effects, scroll pagination, and nested submenus.
+`module.wheel` (artifact `anvillib-wheel-neoforge-26.3`, package `dev.anvilcraft.lib.v2.wheel`) is a client-side **Radial Wheel Menu API** featuring a Gaussian-blurred frosted-glass disc background, 2D SDF separator rings and direction chevrons, smoothly interpolated annular-sector / glow-dot selection effects, layered multi-page carousel display with continuous scroll pagination, `Ctrl`-held 3D world-direction focus selection, and nested submenus.
 
 This module is split into 2 sub-documents by functionality:
-- **This page (Builders, Entries & Data Models)**: Covers `AnvilLibWheel`, `WheelMenuBuilder` (including `WheelSubmenuBuilder`), `WheelMenuModel`, `WheelPageModel`, `WheelPagination`, `WheelEntry`, `WheelEntryAction`, `WheelEntryRenderer`, `WheelActionContext`, `WheelOpenMode`, and `WheelSelectionEffect`.
+- **This page (Builders, Entries & Data Models)**: Covers `AnvilLibWheel`, `WheelMenuBuilder` (including `WheelSubmenuBuilder`), `WheelFocusSelection`, `WheelMenuModel`, `WheelPageModel`, `WheelPagination`, `WheelEntry`, `WheelEntryAction`, `WheelEntryRenderer`, `WheelActionContext`, `WheelOpenMode`, and `WheelSelectionEffect`.
 - **[Wheel Controller, Screen & Frosted-Glass Rendering](./controller-and-screen)**: Covers `WheelScreenController`, `WheelScreen`, `WheelWidget`, `WheelFrostedBackground`, and underlying render pipelines and states.
 
 ---
@@ -16,7 +16,7 @@ If you already depend on the aggregate artifact `anvillib-neoforge-26.3`, this m
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-wheel-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-wheel-neoforge-26.3:2.0.1")
 }
 ```
 
@@ -119,6 +119,8 @@ public final class ToolModeWheelMenus {
 | `public WheelMenuBuilder deadZone(int deadZone)` | `WheelMenuBuilder` | Sets the center dead-zone radius (pixels). |
 | `public WheelMenuBuilder selectionEffect(WheelSelectionEffect effect)` | `WheelMenuBuilder` | Sets selection visual effect: `WheelSelectionEffect.ANNULAR_SECTOR` or `WheelSelectionEffect.DOT` (SDF glow dot). |
 | `public WheelMenuBuilder selectionEffectColor(int argb)` | `WheelMenuBuilder` | Sets selection effect color (ARGB). |
+| `public WheelMenuBuilder focusTarget(BlockPos pos)` | `WheelMenuBuilder` | Pins the focus-mode white dot to the center of the specified block when opening the menu. |
+| `public WheelMenuBuilder focusSelection(WheelFocusSelection selection)` | `WheelMenuBuilder` | Enables cross-page root-menu selection by world direction and scroll-wheel variant cycling while holding `Ctrl` in focus mode. |
 | `public WheelMenuBuilder action(String id, Component label, WheelEntryAction action)`<br>`public WheelMenuBuilder action(String id, Component label, WheelEntryRenderer renderer, WheelEntryAction action)` | `WheelMenuBuilder` | Adds an action entry to the root menu (with optional custom icon/content `renderer`). |
 | `public WheelMenuBuilder submenu(String id, Component label, Consumer<WheelSubmenuBuilder> submenuBuilder)`<br>`public WheelMenuBuilder submenu(String id, Component label, WheelEntryRenderer renderer, Consumer<WheelSubmenuBuilder> submenuBuilder)` | `WheelMenuBuilder` | Adds a level-2 submenu entry to the root menu. `WheelSubmenuBuilder` provides the same two `action(...)` overloads. |
 | `public WheelMenuModel build()` | `WheelMenuModel` | Builds an immutable `WheelMenuModel`. |
@@ -127,11 +129,11 @@ public final class ToolModeWheelMenus {
 
 | Class | Constants / Method Signatures | Description |
 | :--- | :--- | :--- |
-| `WheelMenuModel` | • `DEFAULT_SLOTS_PER_PAGE = 8`, `DEFAULT_SELECTION_EFFECT_COLOR = 0xFFFABC02`<br>• `public static WheelMenuModel of(List<WheelEntry> rootEntries, ...)` (4 static factory overloads)<br>• `rootEntries()` / `slotsPerPage()` / `deadZone()` / `selectionEffect()` / `selectionEffectColor()`<br>• `int pageCount()` / `int pageCount(List<WheelEntry> entries)`<br>• `WheelPageModel page(int pageIndex)` / `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` | Immutable wheel menu model. `page(...)` extracts the specified page and pads to `slotsPerPage` with `placeholder`s (throws `IllegalArgumentException` if `pageIndex` is out of bounds). |
+| `WheelMenuModel` | • `DEFAULT_SLOTS_PER_PAGE = 8`, `DEFAULT_SELECTION_EFFECT_COLOR = 0xFFFABC02`<br>• `public static WheelMenuModel of(List<WheelEntry> rootEntries, ...)` (4 static factory overloads)<br>• `rootEntries()` / `slotsPerPage()` / `deadZone()` / `selectionEffect()` / `selectionEffectColor()` / `focusTarget()` / `focusSelection()`<br>• `int pageCount()` / `int pageCount(List<WheelEntry> entries)`<br>• `WheelPageModel page(int pageIndex)` / `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` | Immutable wheel menu model. `page(...)` extracts the specified page and pads to `slotsPerPage` with `placeholder`s (throws `IllegalArgumentException` if `pageIndex` is out of bounds). `focusTarget()` and `focusSelection()` return the optional 3D focus configuration. |
 | `WheelPageModel` | `public record WheelPageModel(int pageIndex, int slotsPerPage, List<WheelEntry> slots)`<br>• `public WheelEntry slot(int slotIndex)`<br>• `public boolean isSelectable(int slotIndex, WheelOpenMode mode)` | Single-page wheel data model guaranteeing `slots.size() == slotsPerPage`. |
 | `WheelPagination` | `public static int pageCount(int entryCount, int slotsPerPage)` | Computes total page count (returns `1` when `entryCount <= 0`). |
 
-### 3. `WheelEntry`, `WheelEntryAction`, `WheelEntryRenderer` & `WheelActionContext`
+### 3. `WheelEntry`, `WheelEntryAction`, `WheelEntryRenderer`, `WheelActionContext` & `WheelFocusSelection`
 
 | Class / Interface | Key Method Signatures | Description |
 | :--- | :--- | :--- |
@@ -139,3 +141,4 @@ public final class ToolModeWheelMenus {
 | `WheelEntryAction` | `void trigger(WheelActionContext context)` | Callback invoked when a slot action triggers. |
 | `WheelEntryRenderer` | `void render(GuiGraphicsExtractor graphics, Matrix3x2fStack pose, int width, int height)` | Custom icon render callback for a slot (`pose` is pre-translated to the slot's center on the ring). |
 | `WheelActionContext` | `public record WheelActionContext(int pageIndex, int slotIndex, String itemId, WheelOpenMode openMode)` | Context passed when an action triggers. |
+| `WheelFocusSelection` (`@FunctionalInterface`) | • `int select(Direction direction, int currentIndex)`<br>• `default int cycleVariant(int currentIndex, int step)`<br>• `default @Nullable Component variantLabel(int currentIndex)` | Focus selection interface. `select(...)` maps the world `Direction` pointed to by the focus dot to a global root-menu entry index (`currentIndex == -1` if none selected; returns `-1` if no valid entry exists for that direction); `cycleVariant(...)` steps forward or backward through valid variants sharing the same output direction (defaults to returning `currentIndex`); `variantLabel(...)` returns the secondary attribute name adjustable by the scroll wheel for hint rendering. |

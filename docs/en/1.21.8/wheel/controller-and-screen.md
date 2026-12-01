@@ -43,9 +43,10 @@ public final class WheelKeyHandler {
 
 ### `WheelScreen`
 
-`WheelScreen` extends vanilla `Screen` (`isPauseScreen()` returns `false` by default) and manages nested submenu stack push/pop, scroll pagination (`mouseScrolled`), click/ESC cancellation (`mouseClicked`, `keyPressed`, `onClose`), and safe disposal of blur texture resources (`removed()`):
+`WheelScreen` extends vanilla `Screen` (`isPauseScreen()` returns `false` by default), automatically adapts disc, icon, and text sizing to window dimensions, manages nested submenu stack push/pop, layered scroll pagination and mid-scroll reversal (scrolling down brings the right page to center; single-page menus without focus variant cycling allow scroll-wheel slot stepping), click/ESC cancellation (`mouseClicked`, `keyPressed`, `onClose`), localized colored operation hints (`WheelHints`, keys `screen.anvillib_wheel.hint.*`), and safe disposal of blur texture resources (`removed()`):
 - Static factories: `WheelScreen.tap(WheelMenuModel)`, `WheelScreen.hold(WheelMenuModel)` (or `new WheelScreen(model, openMode)`).
-- When closed via `triggerFromHoldRelease()`, if the cursor is over a valid selectable sector, the bound callback fires automatically.
+- When closed via `triggerFromHoldRelease()`, if the cursor is over a valid selectable sector, the bound callback fires automatically; selection is preserved across page turns and focus release, and cleared when moving into an empty slot.
+- 3D focus direction selection APIs: `isChoosingDirection()`, `holdSelectionAt(double mouseX, double mouseY)`, `projectFocus(Matrix4fc projection)`, `hideFocusCrosshair(RenderGuiLayerEvent.Pre)`. When `focusTarget` / `focusSelection` are configured, holding `Ctrl` fades out the disc, hides the crosshair, and projects a white focus dot onto the target block center, supporting cross-page direction selection and scroll-wheel variant cycling.
 
 ### `WheelWidget` Full Extension API
 
@@ -55,19 +56,22 @@ To embed the radial wheel directly inside an existing container screen (instead 
 - Key rendering & interaction methods:
   - `setSelectionEffect(WheelSelectionEffect)` / `setSelectionEffectColor(int argb)`
   - `setFrostedBackground(@Nullable WheelFrostedBackground)`
-  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)`
+  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)` / `setPageLayers(int pageCount, int initialPage, IntFunction<List<RawSection>> sectionsForPage)`
+  - `turnPage(int direction)` / `turnPage(int direction, double mouseX, double mouseY)` / `selectFocusEntry(int pageIndex, int slot)`
+  - `setPointerOffset(float x, float y)` / `setPointerSelectionEnabled(boolean enabled)` / `visibleRadius()`
   - `setCurrentIndex(int index)` / `clearSelection()`
   - `getSectionCircleRadius()` / `getSectionSize()`
   - `checkMousePos(double mouseX, double mouseY)` / `mouseScrolled(...)` / `shouldRender()`
   - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()`
   - Standalone primitive submission: `renderDisc(...)`, `renderFrostedBackground(...)`, `renderSeparatorRing(...)`, `renderSelectionEffect(...)`, `renderAnnularSectorSelection(...)`
   - Inner helper types: `WheelWidget.SectionRenderer`, `WheelWidget.RawSection`, `WheelWidget.WheelSection`.
+- Layered side-page compositing: renders progressively scaled-down, faded adjacent pages symmetrically on both sides of the center disc via `WheelPageLayer` (`renderTarget()`, `clear(RenderTarget)`, `endFrame()`, `close()`) and `LibRenders.PAGE_BEGIN` / `PAGE_MASK`.
 
 ## Render Pipelines, Dynamic UBOs & Frosted Disc
 
 The wheel widget submits via vanilla `RenderPipeline` + `DynamicUniformStorage` UBOs + `LibQuadGuiElementRenderState`:
 
-- **`LibRenders`** (internal pipeline definitions): provides `RING_PIPELINE` (`RingUniform`), `SELECTION_PIPELINE` (`SelectionUniform`), `ANNULAR_SECTOR_PIPELINE` (`AnnularSectorUniform`), and `FROSTED_DISC_PIPELINE` (`FrostedDiscUniform` + `Sampler0`).
+- **`LibRenders`** (internal pipeline definitions): provides `RING_PIPELINE` (`RingUniform`), `SELECTION_PIPELINE` (`SelectionUniform`), `ANNULAR_SECTOR_PIPELINE` (`AnnularSectorUniform`), `FROSTED_DISC_PIPELINE` (`FrostedDiscUniform` + `Sampler0`), as well as `PAGE_BEGIN` and `PAGE_MASK` (`core/page_mask`) for transparent compositing of layered side pages.
 - **`LibDynamicUniforms`**: initialized on `ConfigureMainRenderTargetEvent` and held by `AnvilLibWheel.getLibDynamicUniforms()`, writing per-frame parameter slices via `writeRing`, `writeSelection`, `writeAnnularSector`, and `writeFrostedDisc`, and calling `reset()` (`endFrame()`) after GUI rendering.
 - **GUI element render states** (all implementing `LibQuadGuiElementRenderState`): `RingRenderState`, `SelectionRenderState`, `AnnularSectorRenderState`, `FrostedDiscRenderState`.
 - **`WheelFrostedBackground` (Offscreen Frosted Glass via `GaussianBlur`)**: implements `AutoCloseable`, holding `new GaussianBlur(2.0f, 1.0f)`. Each frame when rendering the background:

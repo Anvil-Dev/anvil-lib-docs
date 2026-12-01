@@ -71,6 +71,9 @@ StructureGuiProviders.register(
 | `render(GuiGraphics graphics)` | 在 `Screen#render` 中绘制预览面板，内部利用 `StructureGuiSession.renderOnly(progress, ...)` 配合 `RenderSystem.setShaderColor` 统一控制面板整体透明度淡入淡出 |
 | `clear()` | 关闭预览并清理关联沙盒资源 |
 
+> [!NOTE]
+> **FTB Library 侧栏兼容性**：当客户端安装了 FTB Library 时，`FTBLibraryClientApiMixin` 会在 `StructureGuiSession.isRendering()` 期间自动跳过 FTB 侧栏绘制，避免侧栏按钮遮挡结构界面预览，同时保留普通容器界面的侧栏与 FTB Library 原有的屏幕黑名单。
+
 ## 射线拾取与详情分页：`StructurePreviewPicker` & `StructureDetailsPager`
 
 - `StructurePreviewPicker.pick(SandboxRenderLevel level, Vec3 start, Vec3 end, int minY, int maxY)`：对沙盒内限定 Y 层区间执行射线追踪并返回首个命中的 `BlockPos`（支持镂空裁剪层拾取）；

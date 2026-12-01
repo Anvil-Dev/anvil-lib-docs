@@ -2,7 +2,7 @@
 
 `module.rendering`（模组 ID：`anvillib_rendering`，入口类 `dev.anvilcraft.lib.v2.rendering.AnvilLibRendering`）是 AnvilLib 在 NeoForge 1.21.1 上提供的**客户端结构渲染与只读预览工具库**。
 
-在 `dev/1.21.1` 分支中，该模块专注于两套互相配合的高性能客户端渲染子系统：
+在 `releases/1.21.1` 分支中，该模块专注于两套互相配合的高性能客户端渲染子系统：
 
 1. **结构投影渲染 (`projection`)**：将任意方块、流体、方块实体与实体快照预烘焙为 GPU 顶点缓冲（VBO），结合自定义核心着色器实现半透明幽灵投影、世界状态逐格比对（缺失/状态错误/方块错误高亮）与跨多投影一致的深度遮挡排序。
 2. **结构只读沙盒与界面预览 (`preview`)**：将原版 `StructureTemplate` 解析并挂载到完全隔离的客户端假世界 `SandboxRenderLevel` 中，支持正交视角渲染、射线拾取、方块实体 NBT 检查翻页，以及无需发送网络包即可悬浮查看机器/容器原生 GUI 的 `StructureGuiPreview`。

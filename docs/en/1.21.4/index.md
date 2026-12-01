@@ -1,14 +1,14 @@
-# AnvilLib `dev/1.21.4` Branch Overview
+# AnvilLib `releases/1.21.4` Branch Overview
 
 <BranchContextCard branch="1.21.4" />
 
-This document corresponds to `AnvilLib`'s `dev/1.21.4` branch, targeting **Minecraft 1.21.4**, **NeoForge 21.4.x**, and **Java 21**. All code examples, class paths (e.g., `net.minecraft.resources.ResourceLocation`, `GuiGraphics`, `BlockModel.bake`, `GatherDataEvent.Client`, etc. in 1.21.4), and Maven coordinates in this branch strictly align with the `dev/1.21.4` source code.
+This document corresponds to `AnvilLib`'s `releases/1.21.4` branch, targeting **Minecraft 1.21.4**, **NeoForge 21.4.x**, and **Java 21**. All code examples, class paths (e.g., `net.minecraft.resources.ResourceLocation`, `GuiGraphics`, `BlockModel.bake`, `GatherDataEvent.Client`, etc. in 1.21.4), and Maven coordinates in this branch strictly align with the `releases/1.21.4` source code.
 
 ---
 
 ## Environment & Build Baseline
 
-| Setting | `dev/1.21.4` Requirement |
+| Setting | `releases/1.21.4` Requirement |
 | :--- | :--- |
 | **JDK Version** | Java 21 (`java_version=21`) |
 | **Minecraft Version Range** | `[1.21.4, 1.21.5)` (dev environment based on `1.21.4`, Parchment `2025.03.23`) |
@@ -16,13 +16,13 @@ This document corresponds to `AnvilLib`'s `dev/1.21.4` branch, targeting **Minec
 | **Loader Version Range** | `[4,)` |
 | **Maven GroupId** | `dev.anvilcraft.lib` |
 | **Aggregate ArtifactId** | `anvillib-neoforge-1.21.4` |
-| **Current Project Version (`mod_version`)** | `2.0.0` |
+| **Current Project Version (`mod_version`)** | `2.0.1` |
 
 ---
 
-## Module Matrix (`dev/1.21.4`)
+## Module Matrix (`releases/1.21.4`)
 
-`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `dev/1.21.4` (plus 1 internal test module `test`):
+`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `releases/1.21.4` (plus 1 internal test module `test`):
 
 | Module Name | ArtifactId (`dev.anvilcraft.lib`) | Root Package | Interface Injection | Core Responsibilities & Use Cases |
 | :--- | :--- | :--- | :---: | :--- |

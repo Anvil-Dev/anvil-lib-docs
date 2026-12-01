@@ -94,7 +94,7 @@ Rendering & layout mechanics:
 
 ## Creative Inventory 4x4 Variant Picker
 
-For 2 to 16 closely related variants (e.g., 16-color blocks or modular painted tools), fold them into a **single representative slot** in the creative tab. Hovering or interacting with that slot pops up a `4x4` (up to 16 slots) `CreativeVariantPickerOverlay` above it.
+For any group of `>= 2` closely related variants (e.g., 16-color blocks or modular painted tools, with no 16-item cap), fold them into a **single representative slot** in the creative tab. Hovering or interacting with that slot pops up a `4x4` `CreativeVariantPickerOverlay`: up to 16 items use the standard background (`16_color_overlay.png`), while more than 16 items switch to the scrollable track background (`groups.png`) and two-state slider (`overlay_slider.png`), arranged left-to-right and top-to-bottom with wheel scrolling, track clicks, and slider dragging; the overlay renders after creative page numbers to stay above intersecting labels while suppressing underlying slot tooltips.
 
 Two ways to integrate:
 
@@ -102,7 +102,7 @@ Two ways to integrate:
 
 Have your custom `Item` implement `CreativeVariantPickerItem` (takes priority over registry declarations):
 
-- `List<ItemStack> createCreativePickerVariants(ItemStack source)`: returns up to 16 variant stacks in left-to-right, top-to-bottom order.
+- `List<ItemStack> createCreativePickerVariants(ItemStack source)`: returns `>= 2` variant stacks in left-to-right, top-to-bottom order (with no 16-item cap; scrolls by row beyond 16).
 - `default boolean isCreativePickerEnabled(ItemStack source)`: dynamically controls whether the overlay is active per client config (defaults to `true`).
 
 ### Approach 2: Register Independent Item Groups in `CreativeVariantPickerRegistry`
@@ -113,10 +113,11 @@ For multi-item families without a shared class or vanilla-style items, declare g
 | :--- | :--- |
 | `colorOrder()` | Returns the built-in 16 `DyeColor` standard ordering |
 | `setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)` | Controls whether vanilla `minecraft` 16-color item families (`<color>_*`) auto-fold into the picker (defaults to `() -> false`, typically bound to client config) |
-| `register(ItemLike... variants)` / `register(BooleanSupplier enabled, ItemLike... variants)` | Registers a variant group of 2–16 independent items (first item is displayed as the representative), with optional config predicate |
-| `registerStacks(...)` | Overloads taking `ItemStack...` / `Collection<ItemStack>` + optional `BooleanSupplier enabled` for component-distinguished stacks; throws `IllegalArgumentException` if count is outside `[2, 16]` |
+| `register(ItemLike... variants)` / `register(BooleanSupplier enabled, ItemLike... variants)` | Registers a variant group of `>= 2` independent items (first item is displayed as the representative), with optional config predicate |
+| `registerStacks(...)` | Overloads taking `ItemStack...` / `Collection<ItemStack>` + optional `BooleanSupplier enabled` for component-distinguished stacks; throws `IllegalArgumentException` if fewer than `2` valid non-empty stacks (no 16-item cap) |
 | `createVariants(ItemStack source)` / `isCreativePickerEnabled(ItemStack source)` | Internal & UI validation helpers |
-| `fold(Collection<ItemStack> items)` | Called during creative tab assembly to fold enabled groups completely present in the tab into their first item |
+| `fold(Collection<ItemStack> items)` | Called during creative tab assembly to deduplicate candidate groups and fold enabled groups completely present in the tab into their first item |
+| `CreativeVariantPickerOverlay` | Client overlay widget exposing `scroll(double amount)`, `beginSliderDrag(int, int, double, double)`, `dragSlider(int, double)`, and `endSliderDrag()` |
 
 ## Complete Practical Example: Sectioned Creative Tab & Custom Variant Groups
 

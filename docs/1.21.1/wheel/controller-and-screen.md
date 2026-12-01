@@ -4,10 +4,11 @@
 
 ## 渲染管线与按键生命周期
 
-1. **着色器自动注册（`LibShaders`）**：在 `RegisterShadersEvent` 阶段注册 `anvillib:ring`、`selection`、`annular_sector`、`disc`、`frosted_disc`、`blur`、`segment` 共 7 个 Core Shader，全部采用安全 Uniform 回退机制（若光影包导致某着色器未就绪，会自动回落到 CPU 顶点绘制 fallback）。
-2. **输入驱动（`WheelScreenController`）**：
+1. **着色器自动注册（`LibShaders`）**：在 `RegisterShadersEvent` 阶段注册 `anvillib:ring`、`selection`、`annular_sector`、`disc`、`frosted_disc`、`blur`、`segment` 与 `page_mask` 共 8 个 Core Shader，全部采用安全 Uniform 回退机制（若光影包导致某着色器未就绪，会自动回落到 CPU 顶点绘制 fallback）。
+2. **输入驱动与提示（`WheelScreenController` / `WheelHints`）**：
    - **TAP 模式**：调用 `openTap(model)` 打开 `WheelScreen.tap(model)`；左键点击确认当前悬停项（若为子菜单则入栈，若为动作则执行并播关闭动画），`ESC` 返回上一级或关闭。
    - **HOLD 模式**：按键按下帧调用 `onHoldKeyPressed(model)`（内置防重复开启与外部界面打断检测），按键松开帧调用 `onHoldKeyReleased()` 自动执行 `triggerFromHoldRelease()`。
+   - **分层翻页与三维聚焦**：多页时在中心轮盘两侧对称绘制逐层缩小、渐隐的相邻页（通过 `WheelPageLayer` 按绘制前后的整幅缓冲配合 `page_mask` 合成透明侧页），支持连续滚动翻页与中途反向（向下滚动时右页移入中心）；单页且未用滚轮切换聚焦变体时支持滚轮按槽位步进选择；配置了 `focusTarget` / `focusSelection` 时按住 `Ctrl` 淡出盘面、隐藏准星并将白点投影到目标方块中心，支持指针跨页选向与滚轮切换同向变体，并根据可用操作显示中英文彩色提示（`WheelHints`，对应 `screen.anvillib_wheel.hint.*`）。
 3. **毛玻璃背景（`WheelFrostedBackground`）**：每帧捕获 `Minecraft.getInstance().getMainRenderTarget()` 颜色纹理，在两张 `TextureTarget` 间执行水平/垂直交替共 4 pass 高斯模糊，再由 `frosted_disc` 着色器在轮盘半径内裁剪并叠加半透明底色；在 `WheelScreen.removed()` 时自动释放纹理缓冲避免显存泄漏。
 
 ## 完整示例：绑定 KeyMapping 驱动 TAP 与 HOLD 双模式轮盘
@@ -109,6 +110,8 @@ public final class WheelKeyHandler {
 | `static WheelScreen tap(WheelMenuModel model)` | 创建 `WheelOpenMode.TAP` 实例 |
 | `static WheelScreen hold(WheelMenuModel model)` | 创建 `WheelOpenMode.HOLD` 实例 |
 | `void triggerFromHoldRelease()` | 当 `openMode == HOLD` 时触发当前选中扇区动作并启动关闭动画；否则无操作 |
+| `boolean isChoosingDirection()` / `void holdSelectionAt(double, double)` | 查询是否处于 `Ctrl` 聚焦选向状态，或在外部控制时将当前选中项锁定在指定指针坐标 |
+| `static void projectFocus(RenderLevelStageEvent)` / `static void captureWorld(RenderGuiEvent.Pre)` / `static void hideFocusCrosshair(RenderGuiLayerEvent.Pre)` | 三维聚焦事件钩子：在世界渲染阶段将聚焦白点投影至目标方块中心，并在聚焦期间隐藏原版准星 |
 | `boolean isPauseScreen()` | 返回 `false`（打开轮盘时不暂停客户端单人世界逻辑） |
 | `protected void init()` / `public void removed()` | 管理 `WheelFrostedBackground` 的创建、复用清理与 FBO 销毁，并调用 `rebuildWheelWidget` |
 | `void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)` | 委托给内部 `WheelWidget.render(...)` |
@@ -162,6 +165,10 @@ public WheelWidget(
 | `WheelWidget setSelectionEffectColor(int selectionEffectColor)` | 动态调整高亮颜色 |
 | `WheelWidget setFrostedBackground(@Nullable WheelFrostedBackground frostedBackground)` | 绑定毛玻璃离屏模糊器 |
 | `WheelWidget setPageState(boolean hasPreviousPage, boolean hasNextPage)` | 控制左右翻页尖括号指示箭头的显隐 |
+| `void setPageLayers(int pageCount, int initialPage, IntFunction<List<RawSection>> sectionsForPage)` | 配置分层多页轮播的页数、初始页及每页扇区提供器 |
+| `void turnPage(int direction)` / `void turnPage(int direction, double mouseX, double mouseY)` | 触发带平滑插值的连续翻页（`direction > 0` 切向下一页，支持中途反向） |
+| `void selectFocusEntry(int pageIndex, int slot)` / `void setPointerOffset(float x, float y)` / `void setPointerSelectionEnabled(boolean enabled)` | 在聚焦模式下跳转到指定页与槽位、更新指针投影偏移或切换普通指针选槽开关 |
+| `float visibleRadius()` | 返回当前动画插值后的轮盘可见外半径 |
 | `WheelWidget setCurrentIndex(int index)` | 编程式选中指定可交互扇区并同步角度动画目标 |
 | `WheelWidget clearSelection()` | 清空当前高亮选中项（设为 `-1`） |
 | `float getSectionCircleRadius()` | 返回扇区图标所在的中心圆周半径 `(ringOuterRadius + ringInnerRadius) * 0.5f` |
@@ -177,11 +184,12 @@ public WheelWidget(
 | `void renderAnnularSectorSelection(GuiGraphics guiGraphics, float centerX, float centerY, int color, float innerRadius, float outerRadius, float centerAngleRad, float rangeAngleRad)` | 绘制 `ANNULAR_SECTOR` 模式带圆角/抗锯齿边线的环形高亮扇区 |
 | `void onClosing()` | 启动关闭缩回动画，首次调用将记录动画计时起点 |
 | `void renderClosingAnimation(GuiGraphics guiGraphics)` | 播放缩放收起帧；动画结束后自动执行关闭屏幕逻辑 |
+| `void renderFocusDot(GuiGraphics graphics, float x, float y, float opacity)` | 在聚焦模式下绘制目标方块中心的投影白点 |
 | `static void renderRing(GuiGraphics guiGraphics, float centerX, float centerY, int color, float innerDiameter, float outerDiameter)` | 静态圆环绘制工具方法，供内外部通用绘制高精度抗锯齿圆环 |
 
 ### 4. `LibShaders` 与内部 `WheelFrostedBackground`
 
 | 类型与成员 | 说明 |
 | --- | --- |
-| `LibShaders` (`dev.anvilcraft.lib.v2.wheel.client.init`) | `@EventBusSubscriber(modid = AnvilLibWheel.MOD_ID, value = Dist.CLIENT)`；订阅 `RegisterShadersEvent` 提供 package-private `@Getter`：`getRingShader()`、`getSelectionShader()`、`getAnnularSectorShader()`、`getDiscShader()`、`getFrostedDiscShader()`、`getBlurShader()`、`getSegmentShader()` |
+| `LibShaders` (`dev.anvilcraft.lib.v2.wheel.client.init`) | `@EventBusSubscriber(modid = AnvilLibWheel.MOD_ID, value = Dist.CLIENT)`；订阅 `RegisterShadersEvent` 提供 package-private `@Getter`：`getRingShader()`、`getSelectionShader()`、`getAnnularSectorShader()`、`getDiscShader()`、`getFrostedDiscShader()`、`getBlurShader()`、`getSegmentShader()`、`getPageMaskShader()` |
 | `@ApiStatus.Internal WheelFrostedBackground implements AutoCloseable` | 内部双 `TextureTarget` 乒乓 4-pass 高斯模糊管理类，公开 `int capture(GuiGraphics guiGraphics)` 与 `void close()` |

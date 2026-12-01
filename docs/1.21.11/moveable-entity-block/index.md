@@ -16,7 +16,7 @@
 若已引入聚合包 `anvillib-neoforge-1.21.11`，则已自动包含本模块；若仅需单独引入 `moveable-entity-block` 模块：
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-1.21.11:$anvillibVersion")

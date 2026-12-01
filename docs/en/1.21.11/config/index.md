@@ -20,7 +20,7 @@ If you already depend on the aggregate artifact `anvillib-neoforge-1.21.11`, thi
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-config-neoforge-1.21.11:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-config-neoforge-1.21.11:2.0.1")
 }
 ```
 

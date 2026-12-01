@@ -2,7 +2,7 @@
 
 <BranchContextCard branch="26.2" />
 
-`module.rendering`（构件名 `anvillib-rendering-neoforge-26.2`，包名 `dev.anvilcraft.lib.v2.rendering`）在 `dev/26.2` 分支中提供了一套基于 Minecraft 26.2 全新 Blaze3D `GpuDevice` / `CommandEncoder` 渲染管线的高性能图形扩展库。它向 Blaze3D 注入了 **Compute Shader（计算着色器）管线**、**Bindless Texture（ARB 无绑定纹理与图像）** 与 **GPU Occlusion Query（遮挡查询）** 能力，并在此之上构建了**缓存方块实体渲染（CachedBER）**、**Hi-Z 金字塔遮挡剔除（Hierarchical-Z Occlusion Culling，含 AMD FidelityFX SPD 单通道下采样）**、**泛光/高斯模糊/故障后处理（Bloom / Blur / Glitch）**、**结构全息投影（Projection）**、**2D SDF 矢量图形** 以及 **GUI 画中画（PiP）方块/结构渲染**。
+`module.rendering`（构件名 `anvillib-rendering-neoforge-26.2`，包名 `dev.anvilcraft.lib.v2.rendering`）在 `releases/26.2` 分支中提供了一套基于 Minecraft 26.2 全新 Blaze3D `GpuDevice` / `CommandEncoder` 渲染管线的高性能图形扩展库。它向 Blaze3D 注入了 **Compute Shader（计算着色器）管线**、**Bindless Texture（ARB 无绑定纹理与图像）** 与 **GPU Occlusion Query（遮挡查询）** 能力，并在此之上构建了**缓存方块实体渲染（CachedBER）**、**Hi-Z 金字塔遮挡剔除（Hierarchical-Z Occlusion Culling，含 AMD FidelityFX SPD 单通道下采样）**、**泛光/高斯模糊/故障后处理（Bloom / Blur / Glitch）**、**结构全息投影（Projection）**、**2D SDF 矢量图形** 以及 **GUI 画中画（PiP）方块/结构渲染**。
 
 由于该模块体量庞大，按功能子域拆分为 10 篇独立子文档：
 - **本篇（核心入口与全局配置）**：详解 `AnvilLibRendering`、`ALROptions`、`ALRPipelines`、`ALRComputePipelines`、`ALRPostEffects`、`ALROptimizations`、`ALRDebugEntries`、`ALRSharedMath`、`MainTargetResizeEvent` 与 `RegisterComputePipelinesEvent`。
@@ -24,7 +24,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-26.2:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-rendering-neoforge-26.2:2.0.1")
 }
 ```
 

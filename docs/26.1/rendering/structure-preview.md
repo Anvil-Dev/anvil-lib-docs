@@ -319,3 +319,6 @@ public class BlueprintPreviewScreen extends Screen {
 - `StructureGuiGeometry.edge(float x, float y, float width, float height, float anchorX, float anchorY) -> Vector2f`：计算从矩形窗口中心指向 `(anchorX, anchorY)` 的射线与窗口边缘的交点；若锚点在窗口内部则返回锚点自身。
 - `StructureGuiGeometry.easeOut(float progress) -> float`：计算 `cubic-bezier(0.23, 1, 0.32, 1)` 缓动曲线值。
 - `StructureGuiItemOpacity`：由 Mixin 注入到 `GuiItemRenderState` 上的透明通道查询接口，并提供 `StructureGuiItemOpacity.premultipliedColor(float opacity)` 用于生成预乘透明通道的 ARGB 颜色整数。
+
+> [!NOTE]
+> **FTB Library 侧栏兼容性**：当客户端安装了 FTB Library 时，`FTBLibraryClientApiMixin` 会在 `StructureGuiSession.isRendering()` 期间自动跳过 FTB 侧栏绘制，避免侧栏按钮遮挡结构界面预览，同时保留普通容器界面的侧栏与 FTB Library 原有的屏幕黑名单。

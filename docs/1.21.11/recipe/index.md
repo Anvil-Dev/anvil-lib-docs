@@ -21,7 +21,7 @@
 `module.recipe` 向原版 `RecipeManager` 注入了 `IRecipeManagerExtension`，向 `RecipeMap` 注入了 `IRecipeMapExtension`。若需在代码中直接调用 `recipeManager.anvillib$getInWorldRecipeManager()`、`recipeManager.anvillib$addRecipes(...)` 等方法，请在 `build.gradle.kts` 中声明 `interfaceInjectionData`：
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-recipe-neoforge-1.21.11:$anvillibVersion")

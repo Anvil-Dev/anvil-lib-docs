@@ -21,7 +21,7 @@ This module is split into 3 sub-documents by functionality:
 To call `guiGraphics.anvillib$text(...)` and other injected methods on vanilla `GuiGraphics` at compile time, in addition to the module dependency, **you must declare `interfaceInjectionData` in `build.gradle.kts`**:
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-font-neoforge-1.21.11:$anvillibVersion")

@@ -161,18 +161,15 @@ To divide different mod tiers or block families inside a single creative tab wit
 
 ## Creative Variant Picker (`CreativeVariantPicker`)
 
-For color variants or multi-appearance blocks/items (such as 16-color blocks or gear sizes), place the representative item in the creative tab as an "entry representative" and register the variant list to `CreativeVariantPickerRegistry`. When hovering in the creative inventory and triggering the hotkey (scroll or click UI, see `CreativeVariantPickerOverlay`), players can expand the variant popup in-place to swap or pick variants.
+For color variants or multi-appearance blocks/items (supporting any `>= 2` items with no 16-item cap), register the variant group to `CreativeVariantPickerRegistry` (or implement `CreativeVariantPickerItem` on a custom item). The group folds into the first representative slot in the creative tab; hovering opens a `4×4` `CreativeVariantPickerOverlay` grid using `16_color_overlay.png` for up to 16 items and switching to the track background (`groups.png`) with a two-state slider (`overlay_slider.png`) beyond 16 items, supporting wheel scrolling, track clicks, and slider dragging, and rendering after creative page numbers while suppressing underlying slot tooltips.
 
 ```java
-// 1. Have your custom item implement marker interface CreativeVariantPickerItem,
-//    or use helper methods to register variant groups to the global registry:
+// 1. Have your custom item implement CreativeVariantPickerItem,
+//    or register variant groups (>= 2 items, no 16-item cap) to the global registry:
 CreativeVariantPickerRegistry.register(
     MyItems.COLORED_LAMP_WHITE.asItem(),
-    List.of(
-        MyItems.COLORED_LAMP_WHITE.asStack(),
-        MyItems.COLORED_LAMP_RED.asStack(),
-        MyItems.COLORED_LAMP_BLUE.asStack()
-    )
+    MyItems.COLORED_LAMP_RED.asItem(),
+    MyItems.COLORED_LAMP_BLUE.asItem()
 );
 ```
 
@@ -180,6 +177,6 @@ CreativeVariantPickerRegistry.register(
 
 | API | Description |
 | --- | --- |
-| `CreativeVariantPickerItem` | Allows item classes to implement this interface and return their variant list (`getCreativeVariants(ItemStack, ...)`, etc.) |
-| `CreativeVariantPickerRegistry#register(...)` | Associates variant stack sets with any `Item` / `ItemLike` without modifying the item class source |
-| `CreativeVariantPickerOverlay` | Built-in client overlay renderer and mouse-scroll controller that pops up the variant menu on hover and handles packet sync |
+| `CreativeVariantPickerItem` | Allows item classes to implement this interface and return `>= 2` variants via `createCreativePickerVariants(ItemStack)` (arranged left-to-right, top-to-bottom in a `4×4` grid and scrolling by row beyond 16 items) |
+| `CreativeVariantPickerRegistry#register(...)` / `registerStacks(...)` | Associates `>= 2` variant items/stacks with no 16-item cap without modifying item class source |
+| `CreativeVariantPickerOverlay` | Built-in client overlay renderer and input controller providing `scroll(double)`, `beginSliderDrag(int, int, double, double)`, `dragSlider(int, double)`, and `endSliderDrag()` to pop up the variant menu on hover and handle packet sync |

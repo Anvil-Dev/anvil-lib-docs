@@ -15,7 +15,7 @@ If you already depend on the aggregate artifact `anvillib-neoforge-26.3`, this m
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-26.3:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-codec-neoforge-26.3:2.0.1")
 }
 ```
 

@@ -12,8 +12,8 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.0")
-    interfaceInjectionData("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.1")
+    interfaceInjectionData("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.1")
 }
 ```
 
@@ -21,7 +21,7 @@ dependencies {
 
 ## 二、 核心机制与生命周期
 
-在 `dev/26.1` 分支中，本模块不再要求开发者手动重写 `clearData` / `setData` 序列化 NBT，而是通过 Mixin 直接在内存中迁移 `BlockEntity` 实例，并在区块存盘/同步时自动使用 26.1 的 `ValueOutput` / `ValueInput` 保存子标签：
+在 `releases/26.1` 分支中，本模块不再要求开发者手动重写 `clearData` / `setData` 序列化 NBT，而是通过 Mixin 直接在内存中迁移 `BlockEntity` 实例，并在区块存盘/同步时自动使用 26.1 的 `ValueOutput` / `ValueInput` 保存子标签：
 
 1. **放行活塞可推动性检查（`PistonBaseBlockMixin#isPushable`）**：
    当原版 `PistonBaseBlock.isPushable` 检查 `state.hasBlockEntity()` 时，若 `state.getBlock() instanceof IMoveableEntityBlock`，返回 `false`（欺骗原版活塞该方块没有不可移动的方块实体），从而允许活塞推拉（前提是方块自身的 `PushReaction` 不是 `BLOCK` 且硬度不为 `-1`）。

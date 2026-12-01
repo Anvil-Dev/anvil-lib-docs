@@ -20,8 +20,8 @@ This module is split into 6 sub-documents by functional domain:
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-recipe-neoforge-26.2:2.0.0")
-    interfaceInjectionData("dev.anvilcraft.lib:anvillib-recipe-neoforge-26.2:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-recipe-neoforge-26.2:2.0.1")
+    interfaceInjectionData("dev.anvilcraft.lib:anvillib-recipe-neoforge-26.2:2.0.1")
 }
 ```
 

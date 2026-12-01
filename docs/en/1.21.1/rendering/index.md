@@ -2,7 +2,7 @@
 
 `module.rendering` (Mod ID: `anvillib_rendering`, entry class `dev.anvilcraft.lib.v2.rendering.AnvilLibRendering`) is AnvilLib's **client-side structure rendering and read-only preview utility library** on NeoForge 1.21.1.
 
-On `dev/1.21.1`, this module focuses on two cooperating high-performance client rendering subsystems:
+On `releases/1.21.1`, this module focuses on two cooperating high-performance client rendering subsystems:
 
 1. **Structure Projection Rendering (`projection`)**: Pre-bakes arbitrary snapshots of blocks, fluids, block entities, and entities into GPU `VertexBuffer`s, using custom core shaders for translucent ghost projections, per-block world state diffing (missing/wrong-state/wrong-block highlights), and consistent multi-projection depth occlusion sorting.
 2. **Structure Read-Only Sandbox & UI Preview (`preview`)**: Parses and mounts vanilla `StructureTemplate`s into a completely isolated fake client level `SandboxRenderLevel`, supporting orthographic rendering, ray picking, paginated block entity NBT inspection, and `StructureGuiPreview` for hovering native machine/container GUIs without sending packets.

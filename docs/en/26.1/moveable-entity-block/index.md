@@ -12,8 +12,8 @@ If you already depend on the aggregate artifact `anvillib-neoforge-26.1`, the ru
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.0")
-    interfaceInjectionData("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.1")
+    interfaceInjectionData("dev.anvilcraft.lib:anvillib-moveable-entity-block-neoforge-26.1:2.0.1")
 }
 ```
 
@@ -21,7 +21,7 @@ dependencies {
 
 ## 2. Core Mechanics & Lifecycle
 
-On `dev/26.1`, this module does not require manually overriding `clearData` / `setData` NBT serialization; instead, Mixins migrate the `BlockEntity` instance directly in memory and save sub-tags using 26.1's `ValueOutput` / `ValueInput` during chunk saving/sync:
+On `releases/26.1`, this module does not require manually overriding `clearData` / `setData` NBT serialization; instead, Mixins migrate the `BlockEntity` instance directly in memory and save sub-tags using 26.1's `ValueOutput` / `ValueInput` during chunk saving/sync:
 
 1. **Allowing piston pushability check (`PistonBaseBlockMixin#isPushable`)**:
    When vanilla `PistonBaseBlock.isPushable` checks `state.hasBlockEntity()`, if `state.getBlock() instanceof IMoveableEntityBlock`, it returns `false` (telling the vanilla piston the block has no immovable block entity), allowing push/pull (provided the block's own `PushReaction` is not `BLOCK` and hardness is not `-1`).

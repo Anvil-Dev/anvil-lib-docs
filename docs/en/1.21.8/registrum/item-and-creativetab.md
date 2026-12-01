@@ -177,19 +177,22 @@ To divide different mod tiers or block families inside a single creative tab wit
 
 ## Creative Variant Picker (`CreativeVariantPicker`)
 
-For color variants or multi-appearance blocks/items (such as 16-color blocks or material variants), register the variant group to `CreativeVariantPickerRegistry` (or implement `CreativeVariantPickerItem` on a custom item). `CreativeVariantPickerRegistry` queues `PendingGroup`s during init and normalizes them when the creative inventory first opens (after world registries and default components bind), folding **2–16** items into the first representative slot.
+For color variants or multi-appearance blocks/items (such as 16-color blocks or material variants, supporting any `>= 2` items with no 16-item cap), register the variant group to `CreativeVariantPickerRegistry` (or implement `CreativeVariantPickerItem` on a custom item). `CreativeVariantPickerRegistry` queues `PendingGroup`s during init and normalizes them when the creative inventory first opens (after world registries and default components bind), deduplicating candidate groups and folding the group into the first representative slot.
+
+- **4×4 Grid & Scrolling Beyond 16 Variants**: Variants are arranged left-to-right, top-to-bottom in a `4×4` grid; up to 16 items use the standard background (`16_color_overlay.png`), while more than 16 items switch to the track background (`groups.png`) with a two-state slider (`overlay_slider.png`) supporting mouse wheel scrolling, track clicking, and slider dragging.
+- **Render Order & Tooltips**: Renders after creative inventory page numbers so the flyout covers intersecting labels, keeping variant tooltips while suppressing underlying slot tooltips.
 
 ### `CreativeVariantPickerRegistry` & `CreativeVariantPickerItem` API
 
 | API Signature | Description |
 | --- | --- |
-| `CreativeVariantPickerItem#createCreativePickerVariants(ItemStack source)` | Allows custom items to return 2–16 variant `List<ItemStack>`s directly (takes priority over static registered groups) |
+| `CreativeVariantPickerItem#createCreativePickerVariants(ItemStack source)` | Allows custom items to return `>= 2` variant `List<ItemStack>`s directly (scrolling by row when >16; takes priority over static registered groups) |
 | `CreativeVariantPickerItem#isCreativePickerEnabled(ItemStack source)` | Controls whether folding/picker is enabled per client config etc.; defaults to `true` |
-| `CreativeVariantPickerRegistry.register(ItemLike... variants)` | Registers a variant group of 2–16 independent items |
+| `CreativeVariantPickerRegistry.register(ItemLike... variants)` | Registers a variant group of `>= 2` independent items |
 | `CreativeVariantPickerRegistry.register(BooleanSupplier enabled, ItemLike... variants)` | Registers a variant group toggleable via a `BooleanSupplier` config flag |
-| `CreativeVariantPickerRegistry.registerStacks(ItemStack... variants)` / `(Collection<ItemStack>)` | Registers an `ItemStack` variant group with distinct components (also 2–16 items) |
+| `CreativeVariantPickerRegistry.registerStacks(ItemStack... variants)` / `(Collection<ItemStack>)` | Registers an `ItemStack` variant group with distinct components (requires `>= 2` non-empty stacks, with no 16-item cap) |
 | `CreativeVariantPickerRegistry.registerStacks(BooleanSupplier enabled, ItemStack... / Collection<ItemStack>)` | Toggleable `ItemStack` variant group registration |
 | `CreativeVariantPickerRegistry.setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)` | Controls whether vanilla 16-color item families auto-fold into the picker (default `false`) |
 | `CreativeVariantPickerRegistry.colorOrder()` | Returns the standard 16-color `DyeColor` order used by the overlay |
 | `CreativeVariantPickerRegistry.createVariants(ItemStack)` / `isCreativePickerEnabled(ItemStack)` / `fold(Collection<ItemStack>)` | Queries item variants, checks enabled state, and folds creative tab contents |
-| `CreativeVariantPickerOverlay` | Built-in client overlay renderer and input controller showing the grid popup and handling selection on hover |
+| `CreativeVariantPickerOverlay` | Built-in client overlay renderer and input controller providing `scroll(double)`, `beginSliderDrag(int, int, double, double)`, `dragSlider(int, double)`, and `endSliderDrag()` to display the grid popup and handle selection on hover |

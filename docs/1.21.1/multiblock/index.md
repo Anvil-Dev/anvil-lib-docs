@@ -21,7 +21,7 @@
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-multiblock-neoforge-1.21.1:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-multiblock-neoforge-1.21.1:2.0.1")
 }
 ```
 

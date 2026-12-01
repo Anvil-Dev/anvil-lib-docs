@@ -133,7 +133,7 @@ public final class BeamUniformsUbo extends BufferObject<BeamUniformsUbo> {
 
 | Class / Interface | Description |
 | :--- | :--- |
-| `StagingSupport` | Checks `device.getDeviceInfo().hintsAndWorkarounds().writeToBufferIsSlow()` first (falls back to CPU path if `true`), otherwise selects **`GpuStagingSupport`** (persistent-mapped GPU buffer + `copyToBuffer` DMA) or **`CpuStagingSupport`** (Direct `ByteBuffer` + `writeToBuffer`) based on `ALRHICapabilities#persistentMappedBuffer`. |
+| `StagingSupport` | Extends `AutoCloseable` with idempotent `close()`; checks `device.getDeviceInfo().hintsAndWorkarounds().writeToBufferIsSlow()` first (falls back to CPU path if `true`), otherwise selects **`GpuStagingSupport`** (backed by `MappableRingBuffer`, closing the mapped view before `copyToBuffer` and rotating buffers) or **`CpuStagingSupport`** (Direct `ByteBuffer` + `writeToBuffer`) based on `ALRHICapabilities#persistentMappedBuffer`. |
 | `FullyBufferedBufferSource` & `VertexBufferHost` | Offline multi-RenderType vertex buffer collector: collects vertices per `RenderType` in background/preprocess stages, runs `sortQuads` on translucent layers, and batch-uploads to `GpuBuffer`s via `VertexBufferHost`. |
 | `TransformingVertexConsumerWrapper` | Wraps a `VertexConsumer`, automatically left-multiplying vertex positions and normals by a `PoseStack.Pose`. |
 | `EmptyBufferSource` / `EmptyOutlineBufferSource` / `EmptyVertexConsumer` | No-op vertex consumer and buffer source singletons for discarding unwanted render pass output. |

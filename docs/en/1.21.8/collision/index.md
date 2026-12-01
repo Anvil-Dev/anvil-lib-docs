@@ -14,7 +14,7 @@ If you already depend on the aggregate artifact `anvillib-neoforge-1.21.8`, this
 
 ```kotlin
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-collision-neoforge-1.21.8:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-collision-neoforge-1.21.8:2.0.1")
 }
 ```
 

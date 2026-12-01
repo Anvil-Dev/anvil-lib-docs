@@ -133,7 +133,7 @@ public final class BeamUniformsUbo extends BufferObject<BeamUniformsUbo> {
 
 | 类 / 接口名 | 说明 |
 | :--- | :--- |
-| `StagingSupport` | 优先检查 `device.getDeviceInfo().hintsAndWorkarounds().writeToBufferIsSlow()`（若返回 `true` 则直接回退 CPU 路径），否则根据硬件能力 `ALRHICapabilities#persistentMappedBuffer` 选择 **`GpuStagingSupport`**（映射持久 GPU 缓冲区并走 `copyToBuffer` DMA 拷贝）或 **`CpuStagingSupport`**（Direct `ByteBuffer` + `writeToBuffer`）。 |
+| `StagingSupport` | 实现 `AutoCloseable`，提供幂等 `close()` 资源释放；优先检查 `device.getDeviceInfo().hintsAndWorkarounds().writeToBufferIsSlow()`（若返回 `true` 则直接回退 CPU 路径），否则根据硬件能力 `ALRHICapabilities#persistentMappedBuffer` 选择 **`GpuStagingSupport`**（基于 `MappableRingBuffer`，在 `copyToBuffer` 前关闭映射视图并轮转缓冲）或 **`CpuStagingSupport`**（Direct `ByteBuffer` + `writeToBuffer`）。 |
 | `FullyBufferedBufferSource` & `VertexBufferHost` | 离线多渲染类型顶点缓冲收集器：在后台或预处理阶段收集各 `RenderType` 的顶点，对半透明层执行 `sortQuads`，并通过 `VertexBufferHost` 批量上传至各自的 `GpuBuffer`。 |
 | `TransformingVertexConsumerWrapper` | 包装 `VertexConsumer`，在写入顶点坐标与法线时自动左乘给定的 `PoseStack.Pose` 矩阵。 |
 | `EmptyBufferSource` / `EmptyOutlineBufferSource` / `EmptyVertexConsumer` | 空操作（No-op）顶点消费者与缓冲源单例，用于丢弃不需要渲染的通道输出。 |

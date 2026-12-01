@@ -316,3 +316,6 @@ Out-of-the-box floating preview controller with built-in show/move/hide smooth e
 - `StructureGuiGeometry.edge(float x, float y, float width, float height, float anchorX, float anchorY) -> Vector2f`: computes the intersection of the ray from the window center toward `(anchorX, anchorY)` with the window edge (returns the anchor itself if inside).
 - `StructureGuiGeometry.easeOut(float progress) -> float`: evaluates the `cubic-bezier(0.23, 1, 0.32, 1)` easing curve.
 - `StructureGuiItemOpacity`: opacity-channel query interface mixed onto item render states, providing `StructureGuiItemOpacity.premultipliedColor(float opacity)` to generate premultiplied ARGB color integers.
+
+> [!NOTE]
+> **FTB Library Sidebar Compatibility**: When FTB Library is installed, `FTBLibraryClientApiMixin` automatically skips rendering the FTB Library sidebar while `StructureGuiSession.isRendering()` is active, preventing sidebar buttons from obscuring the structure GUI preview while preserving sidebars on normal containers and FTB Library's existing screen blacklist.

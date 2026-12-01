@@ -6,7 +6,7 @@
 
 `dev.anvilcraft.lib.v2.rendering.optimization.occlusion` 提供了一套**硬件自适应的一帧延迟（One-Frame Latency）遮挡剔除框架（`OcclusionCuller`）**，支持两种硬件加速后端并在启动时自动择优：
 1. **`HierarchicalZOcclusionCuller`（Hi-Z 层次深度金字塔，首选）**：
-   当显卡支持 Compute Shader 时启用。利用 `DepthTexConverter` 将主帧缓冲深度图转换为 `R32F` Mip 0，再通过 **AMD FidelityFX SPD（Single Pass Downsampler）** 计算着色器在单次 Dispatch 内生成最多 12 层最大值深度金字塔（Max-Z Pyramid，支持 `ARB_bindless_texture` 加速），最后在 `hiz_occlusion_test` 计算着色器中批量计算所有包围盒（`AABB`）的屏幕空间投影矩形并采样对应层级的 Hi-Z 深度，一次性判定所有物体的可见性。
+   当显卡支持 Compute Shader 时启用。利用 `DepthTexConverter` 将主帧缓冲深度图转换为 `R32F` Mip 0，再通过 **AMD FidelityFX SPD（Single Pass Downsampler）** 计算着色器（移植实现参考 [关于如何把 FidelityFX Single Pass Downsampler Port 至 Minecraft](https://takeneko.icu/blog/port-ffx-spd-to-minecraft/)）在单次 Dispatch 内生成最多 12 层最大值深度金字塔（Max-Z Pyramid，支持 `ARB_bindless_texture` 加速），最后在 `hiz_occlusion_test` 计算着色器中批量计算所有包围盒（`AABB`）的屏幕空间投影矩形并采样对应层级的 Hi-Z 深度，并通过 3 槽位并发缓冲环（`SlotRing`）与 `GpuFence` 异步回读所有物体的可见性结果。
 2. **`GpuQueryOcclusionCuller`（硬件保守遮挡查询，备选降级）**：
    当显卡不支持 Hi-Z Compute 时自动启用。在不透明地形绘制完成后，使用 `ALRPipelines.OCCLUSION_QUERY`（禁写颜色与深度）绘制每个 `OcclusionKey` 的包围盒，并通过 `GL_ANY_SAMPLES_PASSED_CONSERVATIVE` 硬件查询统计是否有任何像素通过深度测试（若相机位于包围盒内部则直接判为可见）。
 3. **`NoOpOcclusionCuller`（兜底无操作实现）**：所有 `shouldDraw` 恒返回 `true`。
@@ -135,6 +135,12 @@ public class KineticTurbineRenderer implements BlockEntityRenderer<KineticTurbin
 
 | 类名 | 关键方法 / 字段 | 说明 |
 | :--- | :--- | :--- |
-| `HierarchicalZOcclusionCuller` | `public int getMipmapUpdateInterval()` / `public void setMipmapUpdateInterval(int interval)` | Hi-Z 深度金字塔遮挡剔除器。`mipmapUpdateInterval` 默认为 `0`（每帧更新 Hi-Z 金字塔）；若设为正整数 `N`，则每 `N + 1` 帧更新一次深度金字塔。 |
+| `HierarchicalZOcclusionCuller` | `public int getMipmapUpdateInterval()` / `public void setMipmapUpdateInterval(int interval)`<br>`public void close()` | Hi-Z 深度金字塔遮挡剔除器（实现 `AutoCloseable`）。`mipmapUpdateInterval` 默认为 `0`（每帧更新 Hi-Z 金字塔）；若设为正整数 `N`，则每 `N + 1` 帧更新一次深度金字塔。内部通过 3 槽位 `SlotRing` 与非阻塞 / 有界超时（50ms）`GpuFence` 异步回读结果，在派发或扩容失败时自动回滚槽位状态；`onResize(...)` 会清理待完成槽位并重置缓存结果；`close()` 幂等释放所有槽位缓冲、暂存缓冲、`DepthTexConverter` 与 `SinglePassDownsampler`。 |
 | `GpuQueryOcclusionCuller` | `acquireQuery()` / `releaseQuery(GpuQueryObject)` / `acquireInstance()` / `releaseInstance(QueryInstance)` | 基于 OpenGL 硬件保守采样查询与对象池的遮挡剔除器。 |
 | `CullingStatistics` & `OcclusionCullingDebugEntry` | `record CullingStatistics(int total, int frustumPrePass, int cameraInside, int culled, int rendered, int features, List<String> message)` | 在游戏内按下 `F3` 打开调试屏幕时，`OcclusionCullingDebugEntry`（`anvillib_rendering:occlusion_culling`）会实时显示当前激活的剔除器类型、总测试包围盒数（`Total`）、被剔除数（`Culled`）、实际渲染数（`Rendered`）及受控特性总数（`Features`）。 |
+
+---
+
+## 四、 参考资料
+
+- [关于如何把 FidelityFX Single Pass Downsampler Port 至 Minecraft](https://takeneko.icu/blog/port-ffx-spd-to-minecraft/)：介绍将 AMD FidelityFX SPD（Single Pass Downsampler）移植到 Minecraft 计算着色器管线以构建 Hi-Z 深度金字塔的实现思路与细节。

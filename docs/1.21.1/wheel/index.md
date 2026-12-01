@@ -1,6 +1,6 @@
 # 轮盘模型构建、分页、子菜单与触发回调
 
-`module.wheel`（模组 ID：`anvillib_wheel`）为 NeoForge 1.21.1 提供了一套可配置、带毛玻璃高斯模糊盘面与自定义 GLSL 着色器高亮的径向轮盘菜单框架（`dev.anvilcraft.lib.v2.wheel`）。模块将**纯数据菜单模型（`api` 包）**与**客户端界面/着色器渲染（`client` 包）**完全解耦，本篇介绍菜单模型构建、分页计算、子菜单堆栈与触发回调约定。
+`module.wheel`（模组 ID：`anvillib_wheel`）为 NeoForge 1.21.1 提供了一套可配置、带毛玻璃高斯模糊盘面与自定义 GLSL 着色器高亮的径向轮盘菜单框架（`dev.anvilcraft.lib.v2.wheel`），支持分层多页对称展示与连续滚动翻页、按住 `Ctrl` 的三维世界方向聚焦选向。模块将**纯数据菜单模型（`api` 包）**与**客户端界面/着色器渲染（`client` 包）**完全解耦，本篇介绍菜单模型构建、分页计算、子菜单堆栈、聚焦选向接口与触发回调约定。
 
 ## 接入配置
 
@@ -149,8 +149,9 @@ public final class ToolWheelFactory {
 | --- | --- |
 | `enum WheelOpenMode` | `TAP`（点按打开、点击触发、支持进入子菜单）、`HOLD`（按住打开、松开触发、禁用子菜单） |
 | `enum WheelSelectionEffect` | `DOT`（居中高亮点圆）、`ANNULAR_SECTOR`（扇区环形带高亮，悬停稳定后微幅外扩） |
-| `@FunctionalInterface interface WheelEntryAction` | `void trigger(WheelActionContext context)` —— 扇区选中触发回调 |
-| `@FunctionalInterface interface WheelEntryRenderer` | `void render(GuiGraphics graphics, PoseStack pose, int width, int height)` —— 绘制扇区中心图标，坐标系已被轮盘平移到该槽位区域 `[0..width, 0..height]` |
+| `@FunctionalInterface interface WheelEntryAction` | `void trigger(WheelActionContext context)`：扇区选中触发回调 |
+| `@FunctionalInterface interface WheelEntryRenderer` | `void render(GuiGraphics graphics, PoseStack pose, int width, int height)`：绘制扇区中心图标，坐标系已被轮盘平移到该槽位区域 `[0..width, 0..height]` |
+| `@FunctionalInterface interface WheelFocusSelection` | • `int select(Direction direction, int currentIndex)`：将白点指向的世界方向映射到根菜单全局条目索引（`currentIndex` 为 `-1` 表示尚未选择，无合法选项返回 `-1`）<br>• `default int cycleVariant(int currentIndex, int step)`：在相同输出方向的合法变体间前进或后退一步（默认返回 `currentIndex`）<br>• `default @Nullable Component variantLabel(int currentIndex)`：返回当前输出方向可用滚轮调整的副属性名称，用于操作提示显示（默认返回 `null`） |
 | `record WheelActionContext(int pageIndex, int slotIndex, String itemId, WheelOpenMode openMode)` | 传递给 `WheelEntryAction` 的上下文：当前页码（0 起）、当前页内槽位索引、条目 ID、打开模式 |
 
 ### 2. `WheelMenuBuilder` 与 `WheelSubmenuBuilder`
@@ -165,6 +166,8 @@ public final class ToolWheelFactory {
 | `WheelMenuBuilder deadZone(int deadZone)` | 设置中心鼠标死区半径（像素） |
 | `WheelMenuBuilder selectionEffect(WheelSelectionEffect selectionEffect)` | 设置高亮视觉模式（`DOT` 或 `ANNULAR_SECTOR`） |
 | `WheelMenuBuilder selectionEffectColor(int selectionEffectColor)` | 设置高亮 ARGB 颜色 |
+| `WheelMenuBuilder focusTarget(BlockPos pos)` | 将聚焦模式的白点固定在打开菜单时选定的目标方块中心 |
+| `WheelMenuBuilder focusSelection(WheelFocusSelection selection)` | 允许在按住 `Ctrl` 进入聚焦模式后沿世界方向跨页选择根菜单选项，并用滚轮切换同向变体 |
 | `WheelMenuBuilder action(String id, Component label, WheelEntryAction action)` | 添加无自定义图标的动作条目 |
 | `WheelMenuBuilder action(String id, Component label, WheelEntryRenderer renderer, WheelEntryAction action)` | 添加带自定义图标渲染器的动作条目 |
 | `WheelMenuBuilder submenu(String id, Component label, Consumer<WheelSubmenuBuilder> submenuBuilder)` | 添加子菜单条目（在 `Consumer` 内部添加子级 `action`） |
@@ -198,7 +201,7 @@ public final class ToolWheelFactory {
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone)` | 使用 `DOT` 与默认高亮色 |
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone, WheelSelectionEffect selectionEffect)` | 使用默认高亮色 |
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone, WheelSelectionEffect selectionEffect, int selectionEffectColor)` | 全参数工厂方法 |
-| `List<WheelEntry> rootEntries()` / `int slotsPerPage()` / `int deadZone()` / `WheelSelectionEffect selectionEffect()` / `int selectionEffectColor()` | 只读属性访问器 |
+| `List<WheelEntry> rootEntries()` / `int slotsPerPage()` / `int deadZone()` / `WheelSelectionEffect selectionEffect()` / `int selectionEffectColor()` / `@Nullable BlockPos focusTarget()` / `@Nullable WheelFocusSelection focusSelection()` | 只读属性访问器（含可选的三维聚焦目标与选向配置） |
 | `int pageCount(List<WheelEntry> entries)` / `int pageCount()` | 计算指定列表或根菜单的总页数（空列表至少返回 1 页） |
 | `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` / `WheelPageModel page(int pageIndex)` | 提取第 `pageIndex` 页，不足 `slotsPerPage` 的尾部位置自动填充隐藏的占位 `WheelEntry`（确保扇区角度均匀分割）；越界抛出 `IllegalArgumentException` |
 | `record WheelPageModel(int pageIndex, int slotsPerPage, List<WheelEntry> slots)` | 单页快照；构造时校验 `slotsPerPage >= 1` 且 `slots.size() == slotsPerPage` |

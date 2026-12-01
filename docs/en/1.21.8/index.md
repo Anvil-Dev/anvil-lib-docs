@@ -1,14 +1,14 @@
-# AnvilLib `dev/1.21.8` Branch Overview
+# AnvilLib `releases/1.21.8` Branch Overview
 
 <BranchContextCard branch="1.21.8" />
 
-This document corresponds to `AnvilLib`'s `dev/1.21.8` branch, targeting **Minecraft 1.21.8**, **NeoForge 21.8.x**, and **Java 21**. All code examples, class paths (e.g., `net.minecraft.resources.ResourceLocation`, `GuiGraphics`, `GuiRenderState`, `ValueInput`/`ValueOutput`, `GatherDataEvent.Client`/`GatherDataEvent.Server`, etc. in 1.21.8), and Maven coordinates in this branch strictly align with the `dev/1.21.8` source code.
+This document corresponds to `AnvilLib`'s `releases/1.21.8` branch, targeting **Minecraft 1.21.8**, **NeoForge 21.8.x**, and **Java 21**. All code examples, class paths (e.g., `net.minecraft.resources.ResourceLocation`, `GuiGraphics`, `GuiRenderState`, `ValueInput`/`ValueOutput`, `GatherDataEvent.Client`/`GatherDataEvent.Server`, etc. in 1.21.8), and Maven coordinates in this branch strictly align with the `releases/1.21.8` source code.
 
 ---
 
 ## Environment & Build Baseline
 
-| Setting | `dev/1.21.8` Requirement |
+| Setting | `releases/1.21.8` Requirement |
 | :--- | :--- |
 | **JDK Version** | Java 21 (`java_version=21`) |
 | **Minecraft Version Range** | `[1.21.8, 1.21.9)` (dev environment based on `1.21.8`, Parchment `2025.09.14`) |
@@ -16,13 +16,13 @@ This document corresponds to `AnvilLib`'s `dev/1.21.8` branch, targeting **Minec
 | **Loader Version Range** | `[4,)` |
 | **Maven GroupId** | `dev.anvilcraft.lib` |
 | **Aggregate ArtifactId** | `anvillib-neoforge-1.21.8` |
-| **Current Project Version (`mod_version`)** | `2.0.0` |
+| **Current Project Version (`mod_version`)** | `2.0.1` |
 
 ---
 
-## Module Matrix (`dev/1.21.8`)
+## Module Matrix (`releases/1.21.8`)
 
-`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `dev/1.21.8` (plus 1 internal test module `test` and the sync annotation/bytecode processor `anvillib-sync-processor-neoforge-1.21.8`):
+`AnvilLib` provides **1 aggregate distribution module (`main`)** and **20 independent feature submodules** on `releases/1.21.8` (plus 1 internal test module `test` and the sync annotation/bytecode processor `anvillib-sync-processor-neoforge-1.21.8`):
 
 | Module Name | ArtifactId (`dev.anvilcraft.lib`) | Root Package | Interface Injection | Core Responsibilities & Use Cases |
 | :--- | :--- | :--- | :---: | :--- |

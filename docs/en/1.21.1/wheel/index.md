@@ -1,6 +1,6 @@
 # Wheel Model Building, Pagination, Submenus & Trigger Callbacks
 
-`module.wheel` (Mod ID: `anvillib_wheel`) provides a configurable radial wheel menu framework (`dev.anvilcraft.lib.v2.wheel`) for NeoForge 1.21.1 with a Gaussian-blurred frosted-glass disc and custom GLSL shader highlights. The **pure-data menu model (`api`)** is completely decoupled from **client UI/shader rendering (`client`)**; this page covers menu model building, pagination, submenu stacks, and trigger callbacks.
+`module.wheel` (Mod ID: `anvillib_wheel`) provides a configurable radial wheel menu framework (`dev.anvilcraft.lib.v2.wheel`) for NeoForge 1.21.1 with a Gaussian-blurred frosted-glass disc, custom GLSL shader highlights, layered multi-page carousel display with continuous scroll pagination, and `Ctrl`-held 3D world-direction focus selection. The **pure-data menu model (`api`)** is completely decoupled from **client UI/shader rendering (`client`)**; this page covers menu model building, pagination, submenu stacks, focus selection interfaces, and trigger callbacks.
 
 ## Setup
 
@@ -151,6 +151,7 @@ Package: `dev.anvilcraft.lib.v2.wheel.api`
 | `enum WheelSelectionEffect` | `DOT` (centered glow dot), `ANNULAR_SECTOR` (annular sector highlight, slightly expands after settle) |
 | `@FunctionalInterface interface WheelEntryAction` | `void trigger(WheelActionContext context)` — callback when a sector is selected and triggered |
 | `@FunctionalInterface interface WheelEntryRenderer` | `void render(GuiGraphics graphics, PoseStack pose, int width, int height)` — draws sector center icon with `pose` pre-translated to `[0..width, 0..height]` |
+| `@FunctionalInterface interface WheelFocusSelection` | • `int select(Direction direction, int currentIndex)`: maps the world `Direction` pointed to by the focus dot to a global root-menu entry index (`currentIndex == -1` if none selected; returns `-1` if no valid entry exists for that direction)<br>• `default int cycleVariant(int currentIndex, int step)`: steps forward or backward through valid variants sharing the same output direction (defaults to returning `currentIndex`)<br>• `default @Nullable Component variantLabel(int currentIndex)`: returns the secondary attribute name adjustable by the scroll wheel for operation hints (defaults to `null`) |
 | `record WheelActionContext(int pageIndex, int slotIndex, String itemId, WheelOpenMode openMode)` | Context passed to `WheelEntryAction`: 0-based page index, in-page slot index, entry ID, and open mode |
 
 ### 2. `WheelMenuBuilder` & `WheelSubmenuBuilder`
@@ -165,6 +166,8 @@ Package: `dev.anvilcraft.lib.v2.wheel.api`
 | `WheelMenuBuilder deadZone(int deadZone)` | Sets center mouse dead-zone radius (pixels) |
 | `WheelMenuBuilder selectionEffect(WheelSelectionEffect selectionEffect)` | Sets highlight visual mode (`DOT` or `ANNULAR_SECTOR`) |
 | `WheelMenuBuilder selectionEffectColor(int selectionEffectColor)` | Sets highlight ARGB color |
+| `WheelMenuBuilder focusTarget(BlockPos pos)` | Pins the focus-mode white dot to the center of the specified block when opening the menu |
+| `WheelMenuBuilder focusSelection(WheelFocusSelection selection)` | Enables cross-page root-menu selection by world direction and scroll-wheel variant cycling while holding `Ctrl` in focus mode |
 | `WheelMenuBuilder action(String id, Component label, WheelEntryAction action)` | Adds an action entry without a custom icon |
 | `WheelMenuBuilder action(String id, Component label, WheelEntryRenderer renderer, WheelEntryAction action)` | Adds an action entry with a custom icon renderer |
 | `WheelMenuBuilder submenu(String id, Component label, Consumer<WheelSubmenuBuilder> submenuBuilder)` | Adds a submenu entry (add child `action`s inside `Consumer`) |
@@ -198,7 +201,7 @@ Package: `dev.anvilcraft.lib.v2.wheel.api`
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone)` | Uses `DOT` and default highlight color |
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone, WheelSelectionEffect selectionEffect)` | Uses default highlight color |
 | `static WheelMenuModel of(List<WheelEntry> rootEntries, int slotsPerPage, int deadZone, WheelSelectionEffect selectionEffect, int selectionEffectColor)` | Full-argument factory method |
-| `List<WheelEntry> rootEntries()` / `int slotsPerPage()` / `int deadZone()` / `WheelSelectionEffect selectionEffect()` / `int selectionEffectColor()` | Read-only property accessors |
+| `List<WheelEntry> rootEntries()` / `int slotsPerPage()` / `int deadZone()` / `WheelSelectionEffect selectionEffect()` / `int selectionEffectColor()` / `@Nullable BlockPos focusTarget()` / `@Nullable WheelFocusSelection focusSelection()` | Read-only property accessors (including optional 3D focus target & direction selection) |
 | `int pageCount(List<WheelEntry> entries)` / `int pageCount()` | Computes total page count for the given list or root menu (returns at least 1 page for empty lists) |
 | `WheelPageModel page(List<WheelEntry> entries, int pageIndex)` / `WheelPageModel page(int pageIndex)` | Extracts `pageIndex`, padding trailing slots under `slotsPerPage` with hidden placeholder `WheelEntry`s (to keep sector angles uniform); throws `IllegalArgumentException` if out of bounds |
 | `record WheelPageModel(int pageIndex, int slotsPerPage, List<WheelEntry> slots)` | Single-page snapshot; validates `slotsPerPage >= 1` and `slots.size() == slotsPerPage` on construction |

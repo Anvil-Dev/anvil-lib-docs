@@ -26,7 +26,7 @@ repositories {
 }
 
 dependencies {
-    implementation("dev.anvilcraft.lib:anvillib-rpc-neoforge-1.21.11:2.0.0")
+    implementation("dev.anvilcraft.lib:anvillib-rpc-neoforge-1.21.11:2.0.1")
 }
 ```
 

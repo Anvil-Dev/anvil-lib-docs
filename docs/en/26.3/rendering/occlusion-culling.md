@@ -6,7 +6,7 @@ For complex block entities or custom world effects that change every frame (and 
 
 `dev.anvilcraft.lib.v2.rendering.optimization.occlusion` provides a **hardware-adaptive, one-frame-latency occlusion culling framework (`OcclusionCuller`)** supporting two hardware-accelerated backends selected automatically at startup:
 1. **`HierarchicalZOcclusionCuller` (Hi-Z Pyramid, Preferred)**:
-   Enabled when the GPU supports Compute Shaders. Uses `DepthTexConverter` to convert the main framebuffer depth to `R32F` Mip 0, generates up to 12 levels of a Max-Z Pyramid in a single dispatch via the **AMD FidelityFX SPD (Single Pass Downsampler)** compute shader (with `ARB_bindless_texture` acceleration), and then runs `hiz_occlusion_test` to project all `AABB`s to screen space and sample the appropriate Hi-Z mip level to determine visibility in one batch.
+   Enabled when the GPU supports Compute Shaders. Uses `DepthTexConverter` to convert the main framebuffer depth to `R32F` Mip 0, generates up to 12 levels of a Max-Z Pyramid in a single dispatch via the **AMD FidelityFX SPD (Single Pass Downsampler)** compute shader (see [Porting FidelityFX Single Pass Downsampler to Minecraft (Chinese)](https://takeneko.icu/blog/port-ffx-spd-to-minecraft/)), with `ARB_bindless_texture` acceleration, and then runs `hiz_occlusion_test` to project all `AABB`s to screen space and sample the appropriate Hi-Z mip level, asynchronously reading back visibility results via a 3-slot `SlotRing` and `GpuFence`.
 2. **`GpuQueryOcclusionCuller` (Hardware Conservative Occlusion Query, Fallback)**:
    Enabled automatically when the backend is OpenGL (`device.getDeviceInfo().backendName().equals("OpenGL")`) and Hi-Z Compute is unsupported or disabled. Draws each `OcclusionKey`'s bounding box with `ALRPipelines.OCCLUSION_QUERY` (color and depth writes disabled) and checks `GL_ANY_SAMPLES_PASSED_CONSERVATIVE` hardware queries (immediately marking visible if the camera is inside the box).
 3. **`NoOpOcclusionCuller` (Fallback No-Op)**: `shouldDraw` always returns `true`.
@@ -135,6 +135,12 @@ Located in `dev.anvilcraft.lib.v2.rendering.optimization.occlusion.OcclusionKey`
 
 | Class | Key Methods / Fields | Description |
 | :--- | :--- | :--- |
-| `HierarchicalZOcclusionCuller` | `public int getMipmapUpdateInterval()` / `public void setMipmapUpdateInterval(int interval)` | Hi-Z depth pyramid occlusion culler. `mipmapUpdateInterval` defaults to `0` (updates Hi-Z pyramid every frame); setting a positive integer `N` updates every `N + 1` frames. |
+| `HierarchicalZOcclusionCuller` | `public int getMipmapUpdateInterval()` / `public void setMipmapUpdateInterval(int interval)`<br>`public void close()` | Hi-Z depth pyramid occlusion culler (implements `AutoCloseable`). `mipmapUpdateInterval` defaults to `0` (updates Hi-Z pyramid every frame); setting a positive integer `N` updates every `N + 1` frames. Uses a 3-slot `SlotRing` with non-blocking / bounded (50ms) `GpuFence` async readback and rolls back slot state if dispatch or buffer allocation fails; `onResize(...)` discards pending slots and resets cached results; `close()` idempotently frees all slot buffers, staging support, `DepthTexConverter`, and `SinglePassDownsampler`. |
 | `GpuQueryOcclusionCuller` | `acquireQuery()` / `releaseQuery(GpuQueryObject)` / `acquireInstance()` / `releaseInstance(QueryInstance)` | Occlusion culler backed by OpenGL hardware conservative sample queries and object pools. |
 | `CullingStatistics` & `OcclusionCullingDebugEntry` | `record CullingStatistics(int total, int frustumPrePass, int cameraInside, int culled, int rendered, int features, List<String> message)` | When pressing `F3` in-game, `OcclusionCullingDebugEntry` (`anvillib_rendering:occlusion_culling`) displays the active culler type, `Total` boxes tested, `Culled`, `Rendered`, and total controlled `Features`. |
+
+---
+
+## 4. References
+
+- [Porting FidelityFX Single Pass Downsampler to Minecraft (关于如何把 FidelityFX Single Pass Downsampler Port 至 Minecraft)](https://takeneko.icu/blog/port-ffx-spd-to-minecraft/): Technical blog post detailing how AMD FidelityFX SPD (Single Pass Downsampler) is ported to Minecraft's compute shader pipeline to build the Hi-Z depth pyramid.

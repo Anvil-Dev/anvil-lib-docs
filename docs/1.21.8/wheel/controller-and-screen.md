@@ -43,9 +43,10 @@ public final class WheelKeyHandler {
 
 ### `WheelScreen`
 
-`WheelScreen` 继承原版 `Screen`（默认 `isPauseScreen()` 返回 `false`），负责管理多层级子菜单压栈退栈、滚轮翻页（`mouseScrolled`）、点击/Esc 取消（`mouseClicked`、`keyPressed`、`onClose`）以及安全释放模糊纹理资源（`removed()`）：
+`WheelScreen` 继承原版 `Screen`（默认 `isPauseScreen()` 返回 `false`），按窗口尺寸自适应盘面、文字和自定义图标大小，负责管理多层级子菜单压栈退栈、分层多页滚动翻页与中途反向（向下滚动时右页移入中心；单页且无聚焦变体调整时可用滚轮按槽位步进选择）、点击/Esc 取消（`mouseClicked`、`keyPressed`、`onClose`）、按可用操作显示中英文彩色提示（`WheelHints`，对应 `screen.anvillib_wheel.hint.*`），以及安全释放模糊纹理资源（`removed()`）：
 - 静态构造工厂：`WheelScreen.tap(WheelMenuModel)`、`WheelScreen.hold(WheelMenuModel)`（也可直接 `new WheelScreen(model, openMode)`）。
-- 当通过 `triggerFromHoldRelease()` 收起轮盘时，若指针位于有效可选项扇区，会自动触发绑定回调。
+- 当通过 `triggerFromHoldRelease()` 收起轮盘时，若指针位于有效可选项扇区，会自动触发绑定回调；翻页及松开聚焦后保留选中项，指针移入空槽位时清除选中。
+- 三维聚焦选向接口：`isChoosingDirection()`、`holdSelectionAt(double mouseX, double mouseY)`、`projectFocus(Matrix4fc projection)`、`hideFocusCrosshair(RenderGuiLayerEvent.Pre)`。当配置了 `focusTarget` / `focusSelection` 时，按住 `Ctrl` 会淡出盘面、隐藏准星并将白点投影到目标方块中心，支持指针跨页选向与滚轮切换同向变体。
 
 ### `WheelWidget` 全量扩展接口
 
@@ -55,19 +56,22 @@ public final class WheelKeyHandler {
 - 关键渲染与交互方法：
   - `setSelectionEffect(WheelSelectionEffect)` / `setSelectionEffectColor(int argb)`
   - `setFrostedBackground(@Nullable WheelFrostedBackground)`
-  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)`
+  - `setPageState(boolean hasPreviousPage, boolean hasNextPage)` / `setPageLayers(int pageCount, int initialPage, IntFunction<List<RawSection>> sectionsForPage)`
+  - `turnPage(int direction)` / `turnPage(int direction, double mouseX, double mouseY)` / `selectFocusEntry(int pageIndex, int slot)`
+  - `setPointerOffset(float x, float y)` / `setPointerSelectionEnabled(boolean enabled)` / `visibleRadius()`
   - `setCurrentIndex(int index)` / `clearSelection()`
   - `getSectionCircleRadius()` / `getSectionSize()`
   - `checkMousePos(double mouseX, double mouseY)` / `mouseScrolled(...)` / `shouldRender()`
   - `render(GuiGraphics, mouseX, mouseY, partialTick)` / `renderClosingAnimation(GuiGraphics)` / `onClosing()`
   - 独立图元提交方法：`renderDisc(...)`、`renderFrostedBackground(...)`、`renderSeparatorRing(...)`、`renderSelectionEffect(...)`、`renderAnnularSectorSelection(...)`
   - 内嵌辅助类型：`WheelWidget.SectionRenderer`、`WheelWidget.RawSection`、`WheelWidget.WheelSection`。
+- 分层侧页合成：在中心轮盘两侧对称绘制逐层缩小、渐隐的相邻页，并通过 `WheelPageLayer`（提供 `renderTarget()`、`clear(RenderTarget)`、`endFrame()`、`close()`）与 `LibRenders.PAGE_BEGIN` / `PAGE_MASK` 合成透明侧页。
 
 ## 渲染管线、动态 UBO 与毛玻璃盘面
 
 轮盘部件采用原版 `RenderPipeline` + `DynamicUniformStorage` UBO + `LibQuadGuiElementRenderState` 提交：
 
-- **`LibRenders`**（内部渲染管线定义）：提供 `RING_PIPELINE`（`RingUniform`）、`SELECTION_PIPELINE`（`SelectionUniform`）、`ANNULAR_SECTOR_PIPELINE`（`AnnularSectorUniform`）与 `FROSTED_DISC_PIPELINE`（`FrostedDiscUniform` + `Sampler0`）。
+- **`LibRenders`**（内部渲染管线定义）：提供 `RING_PIPELINE`（`RingUniform`）、`SELECTION_PIPELINE`（`SelectionUniform`）、`ANNULAR_SECTOR_PIPELINE`（`AnnularSectorUniform`）、`FROSTED_DISC_PIPELINE`（`FrostedDiscUniform` + `Sampler0`）以及用于分层侧页透明合成的 `PAGE_BEGIN` 与 `PAGE_MASK`（`core/page_mask`）。
 - **`LibDynamicUniforms`**：在 `ConfigureMainRenderTargetEvent` 初始化并由 `AnvilLibWheel.getLibDynamicUniforms()` 持有，通过 `writeRing`、`writeSelection`、`writeAnnularSector`、`writeFrostedDisc` 向 GPU 写入当前帧参数切片，并在 GUI 渲染结束后调用 `reset()`（`endFrame()`）。
 - **GUI 元素渲染状态**（均实现 `LibQuadGuiElementRenderState`）：`RingRenderState`、`SelectionRenderState`、`AnnularSectorRenderState`、`FrostedDiscRenderState`。
 - **`WheelFrostedBackground`（基于 `GaussianBlur` 的离屏毛玻璃）**：实现 `AutoCloseable`，内部持有一个 `new GaussianBlur(2.0f, 1.0f)`。每帧渲染背景时：

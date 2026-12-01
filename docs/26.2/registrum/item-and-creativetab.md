@@ -5,7 +5,7 @@
 本篇介绍 `module.registrum` 中与物品及创造模式物品栏相关的三大子系统：
 1. **`ItemBuilder` 与 `ItemEntry`**：链式构建物品、配置属性、生成模型/配方/标签/燃料与堆肥 DataMap；
 2. **`CreativeTabBuilder` 与分节横幅系统 (`CreativeTabSections` / `CreativeTabSection`)**：在创造模式物品栏中插入跨多格的自定义图文分类横幅（Banner），自动按 9 列网格换行对齐；
-3. **创造物品栏 4×4 变体选择器系统 (`CreativeVariantPickerRegistry` / `CreativeVariantPickerItem` / `CreativeVariantPickerOverlay`)**：将同一系列的最多 16 种颜色或状态变体折叠为单个代表物品格，当鼠标指向该格时在上方弹出 `4×4` 变体选择面板。
+3. **创造物品栏 4×4 变体选择器系统 (`CreativeVariantPickerRegistry` / `CreativeVariantPickerItem` / `CreativeVariantPickerOverlay`)**：将同一系列的多种颜色或状态变体（至少 `2` 项，不设数量上限）折叠为单个代表物品格，当鼠标指向该格时在上方弹出 `4×4` 变体选择面板（超过 16 项时自动切换带滑条轨道的滚动网格）。
 
 ---
 
@@ -127,13 +127,15 @@ public final class ModCreativeTabs {
 
 ### 1. 要解决什么问题 / 怎么用
 
-当模组拥有 16 色染色方块/物品，或同一物品具有多种预设组件变体（最多 16 种）时，全部展开会占满近两行创造物品栏。`module.registrum` 提供两种方式将它们折叠为**单个代表物品格**，并在玩家鼠标悬停该槽位时弹出 `CreativeVariantPickerOverlay`（`4×4` 网格面板，支持左键/中键/Shift 点击与快捷键直接拿取对应变体）：
+当模组拥有 16 色染色方块/物品，或同一物品具有多种预设组件变体（支持任意 `>= 2` 种变体，无 16 项上限）时，全部展开会占满多行创造物品栏。`module.registrum` 提供两种方式将它们折叠为**单个代表物品格**，并在玩家鼠标悬停该槽位时弹出 `CreativeVariantPickerOverlay`（`4×4` 网格面板，支持左键/中键/Shift 点击与快捷键直接拿取对应变体）：
 
+- **网格排列与超 16 项滚动**：变体在 `4×4` 网格（`VariantPickerGrid`）中按从左到右、从上到下的顺序显示；16 项以内沿用紧凑背景（`16_color_overlay.png`），超过 16 项时自动切换为带右侧轨道的背景（`groups.png`）与默认/悬停两态滑条（`overlay_slider.png`），支持浮窗内滚轮浏览、点击轨道跳转与拖动滑条。
+- **绘制层级与提示屏蔽**：浮窗会在创造物品栏页码绘制之后再渲染，确保始终覆盖相交的页码；悬停浮窗时提前解析目标变体物品提示并屏蔽底层槽位提示。
 - **方式 A（独立注册的多个物品/物品栈变体组）**：
-  调用 `CreativeVariantPickerRegistry.register(ItemLike... variants)` 或 `registerStacks(ItemStack... variants)`（数量必须在 `2 ~ 16` 之间，可传入 `BooleanSupplier` 绑定客户端配置开关）。当创造标签页启用了变体折叠时，`CreativeVariantPickerRegistry.fold(items)` 会自动将整组物品折叠为第 1 项代表物品。
+  调用 `CreativeVariantPickerRegistry.register(ItemLike... variants)` 或 `registerStacks(ItemStack... variants)`（有效非空变体数量必须 `>= 2`，可传入 `BooleanSupplier` 绑定客户端配置开关）。当创造标签页启用了变体折叠时，`CreativeVariantPickerRegistry.fold(items)` 会对候选变体组去重并将整组物品折叠为第 1 项代表物品。
   此外，调用 `CreativeVariantPickerRegistry.setVanillaColorVariantPickerEnabled(() -> true)` 还可一键开启对原版 `minecraft` 命名空间下所有标准 16 色物品族（羊毛、混凝土、玻璃、陶瓦等）的自动识别与折叠。
 - **方式 B（单个 `Item` 类通过组件区分变体）**：
-  让你的自定义 `Item` 类实现 `dev.anvilcraft.lib.v2.registrum.util.CreativeVariantPickerItem` 接口，重写 `createCreativePickerVariants(ItemStack source)` 返回 `2 ~ 16` 个变体 `ItemStack`。
+  让你的自定义 `Item` 类实现 `dev.anvilcraft.lib.v2.registrum.util.CreativeVariantPickerItem` 接口，重写 `createCreativePickerVariants(ItemStack source)` 返回至少 `2` 个变体 `ItemStack`（超过 16 项时自动按行滚动）。
 
 ### 2. 代码示例：注册 16 色变体组与实现 `CreativeVariantPickerItem`
 
@@ -200,6 +202,6 @@ public class TunableCrystalItem extends Item implements CreativeVariantPickerIte
 
 | 类 / 接口名 | 方法签名 | 说明 |
 | :--- | :--- | :--- |
-| `CreativeVariantPickerItem` | • `List<ItemStack> createCreativePickerVariants(ItemStack source)`<br>• `default boolean isCreativePickerEnabled(ItemStack source)` | 物品可实现此接口，为创造物品栏提供最多 16 个变体 `ItemStack`（少于 2 个有效非空栈时忽略）。 |
-| `CreativeVariantPickerRegistry` | • `public static List<DyeColor> colorOrder()`<br>• `public static void setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)`<br>• `public static void register(ItemLike... variants)` / `register(BooleanSupplier, ItemLike...)`<br>• `public static void registerStacks(ItemStack... variants)` / `registerStacks(BooleanSupplier, ItemStack...)` / `registerStacks(Collection<ItemStack>)` / `registerStacks(BooleanSupplier, Collection<ItemStack>)`<br>• `public static Optional<List<ItemStack>> createVariants(ItemStack source)`<br>• `public static boolean isCreativePickerEnabled(ItemStack source)`<br>• `public static Collection<ItemStack> fold(Collection<ItemStack> items)` | 创造模式变体组注册表。`register(ItemLike...)` 会将物品延迟到世界注册表默认组件绑定后再实例化 `ItemStack`；`registerStacks` 要求非空变体数量在 `[2, 16]` 之间，否则抛出 `IllegalArgumentException`。 |
-| `CreativeVariantPickerOverlay` | • `public static Optional<CreativeVariantPickerOverlay> create(Slot sourceSlot)`<br>• `isValid()` / `sourceSlot()` / `contains(int guiLeft, int guiTop, double mouseX, double mouseY)`<br>• `Optional<ItemStack> variantAt(int guiLeft, int guiTop, double mouseX, double mouseY)`<br>• `render(...)` / `renderTooltip(...)` | 客户端创造模式物品栏 `4×4` 变体选择叠加层组件（由 `CreativeModeInventoryScreenMixin` 自动驱动）。当窗口上方空间不足时会自动翻转到槽位下方渲染。 |
+| `CreativeVariantPickerItem` | • `List<ItemStack> createCreativePickerVariants(ItemStack source)`<br>• `default boolean isCreativePickerEnabled(ItemStack source)` | 物品可实现此接口，为创造物品栏提供变体 `ItemStack` 列表（按 `4×4` 网格从左到右、从上到下排列，超过 16 项时按行滚动；少于 2 个有效非空栈时忽略）。 |
+| `CreativeVariantPickerRegistry` | • `public static List<DyeColor> colorOrder()`<br>• `public static void setVanillaColorVariantPickerEnabled(BooleanSupplier enabled)`<br>• `public static void register(ItemLike... variants)` / `register(BooleanSupplier, ItemLike...)`<br>• `public static void registerStacks(ItemStack... variants)` / `registerStacks(BooleanSupplier, ItemStack...)` / `registerStacks(Collection<ItemStack>)` / `registerStacks(BooleanSupplier, Collection<ItemStack>)`<br>• `public static Optional<List<ItemStack>> createVariants(ItemStack source)`<br>• `public static boolean isCreativePickerEnabled(ItemStack source)`<br>• `public static Collection<ItemStack> fold(Collection<ItemStack> items)` | 创造模式变体组注册表。`register(ItemLike...)` 会将物品延迟到世界注册表默认组件绑定后再实例化 `ItemStack`；`registerStacks` 要求非空变体数量 `>= 2`（不设 16 项上限），不足 2 项时抛出 `IllegalArgumentException`。 |
+| `CreativeVariantPickerOverlay` | • `public static Optional<CreativeVariantPickerOverlay> create(Slot sourceSlot)`<br>• `isValid()` / `sourceSlot()` / `contains(int guiLeft, int guiTop, double mouseX, double mouseY)`<br>• `Optional<ItemStack> variantAt(int guiLeft, int guiTop, double mouseX, double mouseY)`<br>• `scroll(double amount)`<br>• `boolean beginSliderDrag(int guiLeft, int guiTop, double mouseX, double mouseY)` / `void dragSlider(int guiTop, double mouseY)` / `void endSliderDrag()`<br>• `render(...)` / `renderTooltip(...)` | 客户端创造模式物品栏 `4×4` 变体选择叠加层组件（由 `CreativeModeInventoryScreenMixin` 自动驱动）。在页码绘制之后渲染，超过 16 项时显示带轨道背景与两态滑条，支持滚轮翻行、点击轨道与拖动滑条；当窗口上方空间不足时会自动翻转到槽位下方渲染。 |

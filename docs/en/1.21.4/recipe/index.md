@@ -21,7 +21,7 @@ This module is split into 6 sub-documents by functional domain:
 `module.recipe` injects `IRecipeManagerExtension` into vanilla `RecipeManager` and `IRecipeMapExtension` into `RecipeMap`. To call `recipeManager.anvillib$getInWorldRecipeManager()`, `recipeManager.anvillib$addRecipes(...)`, etc. directly in code, declare `interfaceInjectionData` in `build.gradle.kts`:
 
 ```kotlin
-val anvillibVersion = "2.0.0"
+val anvillibVersion = "2.0.1"
 
 dependencies {
     implementation("dev.anvilcraft.lib:anvillib-recipe-neoforge-1.21.4:$anvillibVersion")
