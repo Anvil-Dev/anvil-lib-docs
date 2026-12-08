@@ -4,11 +4,11 @@ layout: home
 hero:
   name: AnvilLib Developer Docs
   text: Full-Branch Technical Manual for NeoForge Modding
-  tagline: 7 independent release branches · 20 feature modules · 100% public API & builder coverage
+  tagline: 8 independent release branches · 20 feature modules · 100% public API & builder coverage
   actions:
     - theme: brand
-      text: releases/26.3 Docs (MC 26.3)
-      link: /en/26.3/
+      text: releases/26.4 Docs (MC 26.4)
+      link: /en/26.4/
     - theme: alt
       text: releases/26.1 Docs (MC 26.1.2)
       link: /en/26.1/
@@ -17,6 +17,9 @@ hero:
       link: /en/1.21.1/
 
 features:
+  - title: releases/26.4 (Minecraft 26.4)
+    details: Complete module documentation tree for Minecraft 26.4 / NeoForge 26.4.x / Java 25.
+    link: /en/26.4/
   - title: releases/26.3 (Minecraft 26.3)
     details: Complete module documentation tree for Minecraft 26.3 / NeoForge 26.3.x / Java 25.
     link: /en/26.3/
@@ -42,10 +45,11 @@ features:
 
 ## Branch Routing & Reading Guide
 
-This site maintains a completely independent documentation tree for each of AnvilLib's **7 `releases` branches**. After switching via the top-bar branch menu or clicking a card above, the sidebar, code examples, class signatures, and Maven coordinates strictly match only the currently selected branch, without mixing cross-version differences.
+This site maintains a completely independent documentation tree for each of AnvilLib's **8 `releases` branches**. After switching via the top-bar branch menu or clicking a card above, the sidebar, code examples, class signatures, and Maven coordinates strictly match only the currently selected branch, without mixing cross-version differences.
 
 | Git Branch | Doc Route | Minecraft Version | NeoForge Version | Java Version | Aggregate ArtifactId |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| `releases/26.4` | [`/en/26.4/`](/en/26.4/) | `26.4` | `26.4.x` | Java 25+ | `anvillib-neoforge-26.4` |
 | `releases/26.3` | [`/en/26.3/`](/en/26.3/) | `26.3` | `26.3.x` | Java 25+ | `anvillib-neoforge-26.3` |
 | `releases/26.2` | [`/en/26.2/`](/en/26.2/) | `26.2` | `26.2.x` | Java 25+ | `anvillib-neoforge-26.2` |
 | `releases/26.1` | [`/en/26.1/`](/en/26.1/) | `26.1.2` | `26.1.2.x` | Java 25+ | `anvillib-neoforge-26.1` |

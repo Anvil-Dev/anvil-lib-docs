@@ -8,6 +8,7 @@ export type BranchId =
   | '26.1'
   | '26.2'
   | '26.3'
+  | '26.4'
 
 export interface BranchMeta {
   id: BranchId
@@ -19,6 +20,14 @@ export interface BranchMeta {
 }
 
 export const BRANCHES: readonly BranchMeta[] = [
+  {
+    id: '26.4',
+    gitBranch: 'releases/26.4',
+    minecraft: '26.4',
+    neoforge: '26.4.x',
+    javaVersion: 25,
+    renderingTier: 'full-alr'
+  },
   {
     id: '26.3',
     gitBranch: 'releases/26.3',
